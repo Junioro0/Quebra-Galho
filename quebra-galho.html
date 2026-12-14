@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quebra Galho</title>
+<meta name="claude:search" content="Protótipo navegável do Quebra Galho, aplicativo que liga quem precisa de um serviço a profissionais freelancers. Permite publicar oportunidades, enviar e aceitar propostas, conversar e avaliar, com dados fictícios. Visual azul, branco e verde, parecido com um marketplace de serviços com perfis no estilo LinkedIn.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: barra inferior no celular, menu lateral a partir de 900px. Tema claro: azul, branco e verde. */
+:root{color-scheme:light;--blue:#1557D6;--blue-dark:#0C2C6B;--blue-soft:#EAF1FF;--green:#0E8A63;--green-soft:#E3F6EE;--bg:#F4F7FD;--card:#fff;--ink:#15213D;--muted:#5B6785;--line:#E1E7F3;--red:#C0362C;--amber:#8A5A00;--shadow:0 1px 2px rgba(18,40,90,.06),0 8px 24px -12px rgba(18,40,90,.16);--radius:16px;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Figtree',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 var(--body);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:1.65rem;font-weight:700}h2{font-size:1.18rem;font-weight:700}h3{font-size:1.02rem;font-weight:600}
+p{margin:0;overflow-wrap:anywhere}a{color:inherit;text-decoration:none}img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #6F9CFF;outline-offset:2px}
+.ic{flex:none}.muted{color:var(--muted)}.center{text-align:center;margin-top:18px}.pre{white-space:pre-line}.grow{flex:1;min-width:0}
+.row{display:flex;align-items:center;gap:10px}.row.wrap{flex-wrap:wrap;row-gap:6px}.row.between{justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}.stack.tight{gap:6px}.scroll{max-height:52vh;overflow:auto;padding:2px}
+
+.logo{display:inline-flex;align-items:center;gap:9px}.logo-text{font-family:var(--display);font-weight:600;font-size:1.18rem;color:var(--blue-dark);letter-spacing:-.01em}.logo-text b{color:var(--blue);font-weight:800;margin-left:.22em}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 18px;border-radius:12px;border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;text-align:center}
+.btn:hover{filter:brightness(1.07)}.btn.green{background:var(--green);border-color:var(--green)}.btn.danger{background:var(--red);border-color:var(--red)}
+.btn.ghost{background:#fff;color:var(--blue);border-color:var(--line)}.btn.small{min-height:34px;padding:5px 12px;font-size:.88rem}
+.danger-text,.btn.ghost.danger-text{color:var(--red)}.block-btn{width:100%;margin-top:6px}
+.link{display:inline-flex;align-items:center;gap:5px;color:var(--blue);font-weight:600;background:none;border:0;padding:4px 0;font-size:.92rem}
+.link.danger-text{color:var(--red)}.link.back{margin-bottom:8px}.link.right{align-self:flex-end}
+.icon-btn{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:#fff;color:var(--ink);position:relative;flex:none}
+.icon-btn.danger{color:var(--red)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:6px}.actions.left{justify-content:flex-start}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:11px;min-width:0}
+a.card{transition:transform .15s,border-color .15s}a.card:hover{transform:translateY(-2px);border-color:#B9CDF7}
+.card-foot{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:11px;margin-top:auto;font-size:.9rem}
+.card-foot b{color:var(--green);font-size:1.02rem}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;gap:5px;background:var(--blue-soft);color:var(--blue-dark);border-radius:8px;padding:3px 9px;font-size:.8rem;font-weight:600;align-self:flex-start}
+.meta{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:.87rem}
+.badge{display:inline-block;border-radius:99px;padding:3px 11px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.badge.blue{background:var(--blue-soft);color:var(--blue)}.badge.green{background:var(--green-soft);color:#08704F}.badge.amber{background:#FFF1CF;color:var(--amber)}.badge.red{background:#FDE8E6;color:var(--red)}.badge.gray{background:#ECEFF5;color:var(--muted)}
+.avatar{display:inline-block;border-radius:50%;overflow:hidden;flex:none;background:var(--blue-soft)}.avatar svg,.avatar img{width:100%;height:100%;display:block;object-fit:cover}
+.stars{display:inline-flex;gap:1px;color:#B9C1D6;vertical-align:middle}.stars .on{color:#E79B00}.stars .on svg{fill:#F5A912}
+.rating{display:inline-flex;align-items:center;gap:5px;font-size:.89rem}.rating small{color:var(--muted)}
+.headline{color:var(--muted);font-size:.93rem}
+
+.app main{padding:18px 16px 100px;max-width:1120px;margin:0 auto;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.role-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--blue-soft);color:var(--blue-dark);border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700}
+.sidebar{display:none}
+.bottombar{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);z-index:20;padding:5px 2px 7px}
+.bottombar a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.66rem;font-weight:600;color:var(--muted);position:relative;padding:4px 0;border-radius:10px}
+.bottombar a.on{color:var(--blue);background:var(--blue-soft)}
+.count{font-style:normal;background:var(--green);color:#fff;border-radius:99px;min-width:18px;height:18px;padding:0 5px;font-size:.68rem;font-weight:700;display:inline-grid;place-items:center}
+.bottombar .count{position:absolute;top:0;left:calc(50% + 4px)}.bell .count{position:absolute;top:-5px;right:-5px}
+
+.page-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}.page-head p{color:var(--muted)}
+.block{margin-top:28px;min-width:0}.block-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.hero{background:var(--blue);background-image:radial-gradient(circle at 92% 8%,rgba(55,211,155,.55),transparent 38%),linear-gradient(135deg,#1557D6,#0C2C6B);color:#fff;border-radius:22px;padding:22px}
+.hero h1{font-size:1.9rem}.hero p{opacity:.88;margin:2px 0 16px}
+.searchbar{display:flex;align-items:center;gap:8px;background:#fff;color:var(--muted);border-radius:14px;padding:5px 5px 5px 13px}
+.searchbar input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);min-height:40px}.searchbar:focus-within{box-shadow:0 0 0 3px #8FB2FF}
+.searchbar.flat{border:1px solid var(--line)}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.shortcut{display:flex;gap:11px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);color:var(--blue)}
+.shortcut span{display:flex;flex-direction:column;color:var(--ink);line-height:1.25}.shortcut small{color:var(--muted)}
+.shortcut.primary{background:var(--green);border-color:var(--green);color:#fff}.shortcut.primary span,.shortcut.primary small{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.stats a{padding:12px 6px;text-align:center;font-size:.76rem;line-height:1.25;color:var(--muted);border-left:1px solid var(--line)}.stats a:first-child{border:0}
+.stats b{display:block;font-family:var(--display);font-size:1.5rem;color:var(--blue)}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:4px 0;font-size:.73rem;font-weight:600;line-height:1.2;text-align:center;overflow-wrap:break-word;min-width:0}
+.cat span{display:grid;place-items:center;width:54px;height:54px;border-radius:17px}
+
+.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.selects{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.selects select{flex:1 1 140px;min-width:0;min-height:40px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:6px 10px;font-size:.88rem}
+.selects select.on{border-color:var(--blue);background:var(--blue-soft);font-weight:600}
+.pro-top{display:flex;gap:13px;align-items:flex-start}.pro-top>div{min-width:0}
+
+.service-card{padding:0;overflow:hidden;gap:0}.cover{border:0;padding:0;background:none;display:block;width:100%}
+.art{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.service-body{padding:15px;display:flex;flex-direction:column;gap:8px;flex:1}
+
+.profile-head{padding:0;overflow:hidden}.banner{height:92px}
+.profile-id{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:0 18px}.profile-id>.avatar{margin-top:-52px;border:4px solid #fff}
+.profile-id .grow{flex:1 1 220px}.profile-id.plain{padding:0;align-items:center}.profile-id.plain>.avatar{margin:0;border:0}
+.chips{padding:0 18px 18px}
+.two{display:grid;gap:0 14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.two.top{align-items:start}
+.timeline{list-style:none;margin:0;padding:0 0 0 16px;border-left:2px solid var(--blue-soft)}.timeline li{position:relative;padding-bottom:14px}
+.timeline li::before{content:'';position:absolute;left:-22px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.timeline span{display:block;color:var(--muted);font-size:.85rem}
+.review{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.review>div{flex:1;min-width:0}
+.review-shown{border-top:1px solid var(--line);padding-top:10px}
+
+.detail{display:grid;gap:16px;align-items:start;grid-template-columns:minmax(0,1fr)}.detail .block{margin-top:6px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0;background:var(--bg);border-radius:12px;padding:13px}
+.facts dt{font-size:.76rem;color:var(--muted)}.facts dd{margin:0;font-weight:600}
+.gallery,.previews{display:flex;gap:8px;flex-wrap:wrap}.gallery img,.previews img{width:96px;height:96px;object-fit:cover;border-radius:10px}.previews:empty{display:none}
+.person{border-top:1px solid var(--line);padding-top:12px}
+.offer{display:grid;grid-template-columns:1fr 1fr;gap:10px}.offer span{background:var(--bg);border-radius:12px;padding:9px 12px}.offer small{display:block;color:var(--muted)}.offer b{font-family:var(--display);font-size:1.2rem}
+blockquote{margin:0;background:var(--blue-soft);border-radius:4px 14px 14px 14px;padding:10px 13px;overflow-wrap:anywhere}
+.proposal.accepted,.card.highlight{border:2px solid var(--green)}
+.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}th,td{padding:10px 11px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:.76rem}tr:last-child td{border:0}td.best{color:var(--green);font-weight:800}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);padding:0;margin:0 0 18px}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.74rem;text-align:center;color:var(--muted);position:relative;font-weight:600}
+.steps li::before{content:'';position:absolute;top:13px;right:50%;width:100%;height:3px;background:var(--line)}.steps li:first-child::before{display:none}
+.steps span{position:relative;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#fff;border:2px solid var(--line)}
+.steps .done{color:var(--ink)}.steps .done span{background:var(--green);border-color:var(--green);color:#fff}.steps .done::before,.steps .now::before{background:var(--green)}.steps .now{color:var(--blue)}.steps .now span{border-color:var(--blue);color:var(--blue)}
+.star-input{display:flex;flex-direction:row-reverse;justify-content:flex-end}.star-input input{position:absolute;opacity:0;width:1px;height:1px}
+.star-input label{color:#B9C1D6;cursor:pointer;padding:2px}.star-input input:checked~label,.star-input label:hover,.star-input label:hover~label{color:#E79B00}
+.star-input input:checked~label svg,.star-input label:hover svg,.star-input label:hover~label svg{fill:#F5A912}.star-input input:focus-visible+label{outline:3px solid #6F9CFF;border-radius:8px}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:3px}
+.tabs a{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:.88rem;font-weight:600;color:var(--muted)}
+.tabs a.on{background:var(--blue);border-color:var(--blue);color:#fff}.tabs span{opacity:.7;margin-left:3px}
+.empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:30px 18px;border:1.5px dashed #C6D3EE;border-radius:var(--radius);color:var(--muted);background:#fff;margin-bottom:10px}
+.empty h3{color:var(--ink)}.empty>svg{color:var(--blue)}.empty .btn{margin-top:6px}
+.notice{background:var(--blue-soft);border-radius:12px;padding:12px 14px;color:var(--blue-dark);margin:10px 0}
+.notice.action{display:flex;align-items:center;gap:11px;background:var(--green-soft);color:#075A40}.notice.action span{flex:1}
+.notif{flex-direction:row;align-items:flex-start;color:var(--ink)}.notif.new{border-left:4px solid var(--green)}
+
+form{display:flex;flex-direction:column;gap:13px}.searchbar{flex-direction:row}form.searchbar,form.composer{flex-direction:row}
+.form-card{max-width:760px}
+.field{display:flex;flex-direction:column;gap:5px;border:0;padding:0;margin:0;min-width:0}.field>span{font-weight:600;font-size:.9rem}.field em{font-style:normal;font-weight:400;color:var(--muted)}
+.field input:not([type=radio]):not([type=checkbox]),.field select,.field textarea,.composer input{width:100%;min-height:45px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:9px 12px;font-size:16px}
+.field textarea{resize:vertical}.field [aria-invalid]{border-color:var(--red)}.error{color:var(--red);font-weight:600}
+.check{display:flex;align-items:center;gap:7px;border:1.5px solid var(--line);border-radius:11px;padding:8px 12px}
+.upload{display:flex;align-items:center;gap:12px;border:1.5px dashed #B9CDF7;border-radius:12px;padding:12px;cursor:pointer;color:var(--blue);flex-wrap:wrap}
+.upload span{display:flex;flex-direction:column;flex:1;min-width:160px}.upload small{color:var(--muted)}.upload input{width:100%;font-size:.85rem;color:var(--muted)}
+
+.overlay{position:fixed;inset:0;background:rgba(10,24,58,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:#fff;width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:20px;display:flex;flex-direction:column;gap:13px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px)}}
+.modal-cover{border-radius:14px;overflow:hidden;flex:none}
+#toasts{position:fixed;left:12px;right:12px;bottom:80px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:60;pointer-events:none}
+.toast{display:flex;gap:9px;align-items:center;background:var(--blue-dark);color:#fff;border-radius:12px;padding:11px 16px;box-shadow:var(--shadow);max-width:440px;font-weight:600;animation:up .2s}
+.toast.ok svg{color:#37D39B}.toast.bad{background:var(--red)}
+
+.chat{display:grid;grid-template-columns:minmax(0,1fr);background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);height:calc(100vh - 160px);height:calc(100dvh - 160px);min-height:380px}
+.chat>aside{overflow:auto;min-height:0}.chat>aside h1{padding:16px;font-size:1.3rem}
+.conv{display:flex;gap:11px;padding:12px 14px;border-top:1px solid var(--line)}.conv.on,.conv:hover{background:var(--blue-soft)}.conv small{color:var(--muted);white-space:nowrap}
+.conv .preview{color:var(--muted);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.thread{display:flex;flex-direction:column;min-width:0;min-height:0}.thread>header{display:flex;gap:10px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);line-height:1.3}
+.thread>header .badge{font-size:.7rem}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.msg{align-self:flex-start;max-width:82%;background:#fff;border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:8px 12px}
+.msg.mine{align-self:flex-end;background:var(--blue);border-color:var(--blue);color:#fff;border-radius:14px 4px 14px 14px}.msg small{display:block;text-align:right;opacity:.7;font-size:.7rem}
+.system,.day{align-self:center;text-align:center;font-size:.79rem;color:var(--muted)}.system{background:var(--green-soft);color:#075A40;border-radius:10px;padding:6px 12px;max-width:90%}
+.composer{gap:8px;padding:10px;border-top:1px solid var(--line)}.composer input{flex:1;min-width:0}
+.chat .thread,.chat .thread-empty{display:none}.chat.open>aside{display:none}.chat.open .thread{display:flex}
+
+.auth{min-height:100vh;display:grid}.auth-side{display:none}
+.auth-main{display:flex;justify-content:center;padding:26px 18px 48px;min-width:0}.auth-box{width:100%;max-width:430px;display:flex;flex-direction:column;gap:8px}
+.auth-box>.link.back{align-self:flex-start}.auth-box form{margin-top:10px}.auth-logo{margin-bottom:14px}
+.demo-accounts{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.demo-account{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 13px;flex:none}
+.demo-account:hover{border-color:var(--blue)}.demo-account>span:nth-child(2){flex:1;display:flex;flex-direction:column;line-height:1.3}.demo-account small{color:var(--muted)}
+.divider{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.84rem;margin-top:12px}.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line)}
+.role-grid{display:grid;gap:12px;margin-top:14px}
+.role-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px;color:var(--blue)}
+.role-card b{font-family:var(--display);font-size:1.15rem;color:var(--ink)}.role-card span{color:var(--muted)}.role-card.green{color:var(--green)}.role-card:hover{border-color:currentColor}
+
+@media (max-width:899px){
+  .app.is-thread .topbar,.app.is-thread .bottombar{display:none}
+  .app.is-thread main{padding:0}.app.is-thread .chat{height:100vh;height:100dvh;border:0;border-radius:0}
+  .app.is-thread #toasts{bottom:90px}
+}
+@media (min-width:600px){.overlay{align-items:center;padding:20px}.modal{border-radius:20px}.cats{gap:12px}}
+@media (min-width:900px){
+  .app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+  .topbar,.bottombar,.only-mobile{display:none!important}
+  .sidebar{display:flex;flex-direction:column;gap:14px;background:#fff;border-right:1px solid var(--line);padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+  .sidebar nav{display:flex;flex-direction:column;gap:3px;margin-top:10px}
+  .sidebar nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:11px;font-weight:600;color:var(--muted)}
+  .sidebar nav a span{flex:1}.sidebar nav a:hover{background:var(--bg)}.sidebar nav a.on{background:var(--blue-soft);color:var(--blue)}
+  .side-user{display:flex;align-items:center;gap:10px;margin-top:auto;border-top:1px solid var(--line);padding-top:14px;line-height:1.25}.side-user small{display:block;color:var(--muted)}
+  .app main{padding:30px 34px 50px;width:100%}
+  #toasts{bottom:24px;left:auto;right:24px;align-items:flex-end}
+  .chat{grid-template-columns:320px minmax(0,1fr);height:calc(100vh - 80px)}.chat>aside,.chat.open>aside{display:block;border-right:1px solid var(--line)}
+  .chat .thread{display:flex}.chat .thread-empty{display:block;padding:30px}
+  .shortcuts{max-width:640px}.cats{grid-template-columns:repeat(10,minmax(0,1fr))}.hero{padding:30px}.hero .searchbar{max-width:620px}
+  .auth{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.auth-logo{display:none}
+  .auth-side{display:flex;flex-direction:column;justify-content:space-between;gap:30px;padding:44px;color:#fff;background:radial-gradient(circle at 90% 85%,rgba(55,211,155,.45),transparent 42%),linear-gradient(150deg,#1557D6,#0A2258)}
+  .auth-side .logo-text,.auth-side .logo-text b{color:#fff}.auth-side .logo svg{box-shadow:0 0 0 2px rgba(255,255,255,.35);border-radius:12px}
+  .auth-side h2{font-size:2.4rem;max-width:15ch}.auth-side p{opacity:.88;margin-top:12px;max-width:42ch}.auth-side ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px;margin-top:24px}.auth-side li{display:flex;gap:10px;align-items:center}
+  .auth-main{align-items:center}
+}
+@media (min-width:1150px){.detail{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:379px){.topbar{padding:8px 10px}.topbar .logo-text{font-size:1rem}.topbar .logo{gap:6px}.role-pill{font-size:0;gap:0;padding:9px 11px}.bottombar a{font-size:.58rem}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* Ícones, logotipo, avatares e ilustrações — tudo em SVG, sem arquivos externos. */
+const ICONS = {
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0"/><path d="M16 4a4 4 0 010 8M18 14a7 7 0 014 7"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18"/>',
+  chat:'<path d="M21 12a8 8 0 01-8 8H4l2-3a8 8 0 1115-5z"/>',
+  send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+  file:'<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  pin:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/>',
+  star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
+  check:'<path d="M5 13l4 4L19 7"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  bell:'<path d="M6 9a6 6 0 0112 0c0 6 2 7 2 8H4c0-1 2-2 2-8zM10 21h4"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+  logout:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+  swap:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
+  shield:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/>',
+  phone:'<path d="M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 5a2 2 0 012-2z"/>',
+  compare:'<path d="M9 4H4v16h5M15 4h5v16h-5M12 2v20"/>',
+  // categorias
+  tech:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 20h20M10 9l-2 2 2 2M14 9l2 2-2 2"/>',
+  design:'<path d="M12 3a9 9 0 100 18c2 0 2-1.5 1.5-2.5S14 16 16 16h2a3 3 0 003-3c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1"/><circle cx="11" cy="7.5" r="1"/><circle cx="15.5" cy="8.5" r="1"/>',
+  build:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',
+  clean:'<path d="M12 3v8M8 11h8l2 4H6zM6 15l-1 6h14l-1-6M10 18v3M14 18v3"/>',
+  beauty:'<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 7.5L20 18M8.5 16.5L20 6"/>',
+  edu:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6"/>',
+  marketing:'<path d="M3 10v4h4l9 5V5l-9 5zM19 9a4 4 0 010 6M7 14l1 6h3l-1-5"/>',
+  transport:'<path d="M2 6h12v10H2zM14 10h4l4 4v2h-8"/><circle cx="6" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  wrench:'<path d="M14 7a5 5 0 016-4l-3 3 1 3 3 1 3-3a5 5 0 01-7 6l-8 8a2.1 2.1 0 01-3-3l8-8a5 5 0 010-3z" transform="translate(-1.5 .5)"/>',
+  other:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
+};
+function icon(name, size = 20, cls = '') {
+  return `<svg class="ic ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.other}</svg>`;
+}
+
+/* Logotipo: um galho que se bifurca e liga duas pessoas, com uma folha verde. */
+function logoMark(size = 36) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#1557D6"/><path d="M24 40V29M24 29C24 23 14 25 14 18M24 29c0-6 10-4 10-11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="14" r="5" fill="#fff"/><circle cx="34" cy="14" r="5" fill="#fff"/><path d="M26 36c1-6 6-8 11-7-1 6-5 8-11 7z" fill="#37D39B"/></svg>`;
+}
+function logo(size = 36) {
+  return `<span class="logo">${logoMark(size)}<span class="logo-text">Quebra<b>Galho</b></span></span>`;
+}
+
+const CATEGORIES = [
+  { id:'tecnologia', name:'Tecnologia', icon:'tech', c:['#1557D6','#4C8DFF'] },
+  { id:'design', name:'Design e criação', icon:'design', c:['#6A3FD0','#A47CF3'] },
+  { id:'construcao', name:'Construção e reformas', icon:'build', c:['#B4571B','#EE9B4E'] },
+  { id:'domesticos', name:'Serviços domésticos', icon:'clean', c:['#0B7F86','#38BFC4'] },
+  { id:'beleza', name:'Beleza e estética', icon:'beauty', c:['#B8336F','#EB79AB'] },
+  { id:'educacao', name:'Aulas e educação', icon:'edu', c:['#2D49A8','#6F8BE8'] },
+  { id:'marketing', name:'Marketing', icon:'marketing', c:['#C03A3A','#F07D6E'] },
+  { id:'transporte', name:'Transporte', icon:'transport', c:['#315B73','#6C9BB5'] },
+  { id:'manutencao', name:'Manutenção', icon:'wrench', c:['#7A650F','#C4A535'] },
+  { id:'outros', name:'Outros', icon:'other', c:['#4C5874','#8793AE'] }
+];
+const catById = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+
+/* Ilustração de serviço / portfólio gerada a partir da categoria. */
+function art(catId, variant = 0) {
+  const k = catById(catId), v = Math.abs(variant) % 4;
+  const shapes = [
+    '<circle cx="268" cy="24" r="82" fill="#fff" opacity=".14"/><circle cx="40" cy="168" r="60" fill="#fff" opacity=".1"/>',
+    '<path d="M0 130Q80 80 160 120T320 100V180H0z" fill="#fff" opacity=".14"/><circle cx="260" cy="42" r="26" fill="#fff" opacity=".18"/>',
+    '<rect x="206" y="-30" width="130" height="130" rx="28" transform="rotate(24 270 35)" fill="#fff" opacity=".13"/><rect x="-20" y="118" width="96" height="96" rx="22" fill="#fff" opacity=".1"/>',
+    '<path d="M-10 40L200 190M40 -10L330 190M150 -10L340 120" stroke="#fff" stroke-width="22" opacity=".09"/>'
+  ][v];
+  const gid = `g-${k.id}-${v}`;
+  return `<svg class="art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${k.c[0]}"/><stop offset="1" stop-color="${k.c[1]}"/></linearGradient></defs><rect width="320" height="180" fill="url(#${gid})"/>${shapes}<circle cx="160" cy="90" r="46" fill="#fff" opacity=".95"/><svg x="132" y="62" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="${k.c[0]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[k.icon]}</svg></svg>`;
+}
+
+/* "Foto" ilustrada para as pessoas fictícias. look = [fundo, pele, cabelo, estilo, roupa] */
+function avatarSvg(look) {
+  const [bg, skin, hair, style, shirt] = look;
+  const back = style === 1 ? `<path d="M24 44c0-32 52-32 52 0v34H24z" fill="${hair}"/>` : style === 3 ? `<circle cx="50" cy="40" r="30" fill="${hair}"/>` : style === 2 ? `<circle cx="50" cy="17" r="11" fill="${hair}"/>` : '';
+  const front = style === 4 ? '' : `<path d="M29 45c-3-30 45-31 42 0-4-8-9-11-12-15-6 9-18 13-30 15z" fill="${hair}"/>`;
+  const beard = style === 4 ? `<path d="M32 50c0 30 36 30 36 0-6 12-30 12-36 0z" fill="${hair}"/><path d="M30 40c0-23 40-23 40 0-8-12-32-12-40 0z" fill="${hair}"/>` : '';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${bg}"/>${back}<path d="M14 100c2-38 70-38 72 0z" fill="${shirt}"/><rect x="43" y="58" width="14" height="16" rx="6" fill="${skin}"/><ellipse cx="50" cy="45" rx="20" ry="23" fill="${skin}"/>${front}${beard}<circle cx="42" cy="46" r="2.2" fill="#1d2437"/><circle cx="58" cy="46" r="2.2" fill="#1d2437"/><path d="M43 56q7 5 14 0" fill="none" stroke="${style === 4 ? '#fff' : '#8c3b33'}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+}
+
+/* Dados fictícios de demonstração. Datas são relativas ao momento da criação. */
+function buildSeed() {
+  const now = Date.now(), H = 36e5, D = 24 * H;
+  const ago = (d, h = 0) => new Date(now - d * D - h * H).toISOString();
+  const ahead = d => new Date(now + d * D).toISOString().slice(0, 10);
+  const pass = 'demo123';
+  const client = (id, name, email, city, look, bio) => ({ id, role:'client', name, email, password:pass, phone:'(19) 90000-0000', city, look, bio, createdAt:ago(200), demo:true });
+  const pro = (id, name, email, city, look, headline, categories, modes, bio, skills, experiences) =>
+    ({ id, role:'pro', name, email, password:pass, phone:'(19) 90000-0000', city, look, headline, categories, modes, bio, skills, experiences, createdAt:ago(320), demo:true });
+
+  const users = [
+    client('c1','Marina Alves','marina@exemplo.com','Campinas, SP',['#DCE8FF','#E8B48F','#4A2C20',1,'#1557D6'],'Dona de um pequeno ateliê. Sempre precisando de uma mão para tocar o negócio e a casa.'),
+    client('c2','Pedro Henrique Ramos','pedro@exemplo.com','São Paulo, SP',['#E2F5EC','#C68662','#1F1A17',0,'#315B73'],'Gerente de uma cafeteria de bairro.'),
+    client('c3','Ana Beatriz Costa','ana@exemplo.com','Valinhos, SP',['#FDEBD9','#F1C7A5','#8A4B23',2,'#B8336F'],'Síndica de um condomínio residencial.'),
+
+    pro('p1','Rafael Nogueira','rafael@exemplo.com','Campinas, SP',['#CFE0FF','#D9A07A','#2B1D16',0,'#123A8C'],'Técnico de informática',['tecnologia','manutencao'],['presencial','remoto'],
+      'Cuido de computadores e redes há 9 anos. Explico o problema sem complicar, faço backup antes de mexer e dou 90 dias de garantia.',
+      ['Windows e Linux','Redes Wi-Fi','Recuperação de dados','Montagem de PCs','Suporte remoto'],
+      [{title:'Técnico autônomo',place:'Campinas e região',period:'2020 – atual',text:'Atendimento a residências e pequenos comércios.'},{title:'Analista de suporte',place:'Escola Horizonte (fictícia)',period:'2016 – 2020',text:'Manutenção de 120 máquinas e laboratório de informática.'}]),
+    pro('p2','Camila Duarte','camila@exemplo.com','São Paulo, SP',['#EDE4FF','#F0C3A0','#5B2A6E',1,'#6A3FD0'],'Designer de marcas',['design','marketing'],['remoto','hibrido'],
+      'Crio identidades visuais para negócios locais que querem parecer tão bons quanto são. Entrego manual de marca e arquivos prontos para uso.',
+      ['Identidade visual','Embalagens','Social media','Figma','Illustrator'],
+      [{title:'Designer independente',place:'Remoto',period:'2021 – atual',text:'Mais de 60 marcas criadas para pequenos negócios.'},{title:'Designer pleno',place:'Agência Pólen (fictícia)',period:'2018 – 2021',text:'Campanhas para varejo e alimentação.'}]),
+    pro('p3','João Batista Ferreira','joao@exemplo.com','Valinhos, SP',['#FFE6CF','#9C6444','#2A2522',4,'#B4571B'],'Pedreiro e pintor',['construcao','manutencao'],['presencial'],
+      'Reformas pequenas e médias com prazo combinado e obra limpa. Faço orçamento no local.',
+      ['Pintura','Alvenaria','Pisos e azulejos','Gesso','Impermeabilização'],
+      [{title:'Mestre de pequenas obras',place:'Região de Campinas',period:'2012 – atual',text:'Reformas residenciais e áreas comuns de condomínios.'}]),
+    pro('p4','Rosa Meireles','rosa@exemplo.com','Campinas, SP',['#D5F3F1','#7F4F34','#1B1412',3,'#0B7F86'],'Diarista e organizadora',['domesticos'],['presencial'],
+      'Limpeza caprichada e organização de armários. Levo checklist e combino as prioridades antes de começar.',
+      ['Limpeza pesada','Pós-obra','Organização','Passadoria'],
+      [{title:'Diarista autônoma',place:'Campinas, SP',period:'2015 – atual',text:'Clientes fixas e limpezas pós-obra.'}]),
+    pro('p5','Larissa Prado','larissa@exemplo.com','Campinas, SP',['#FFE0EC','#F4CDB0','#3A1F14',2,'#B8336F'],'Maquiadora e designer de sobrancelhas',['beleza'],['presencial'],
+      'Atendo a domicílio para festas, formaturas e casamentos. Produtos testados e agenda pontual.',
+      ['Maquiagem social','Noivas','Sobrancelhas','Penteados'],
+      [{title:'Maquiadora',place:'Atendimento a domicílio',period:'2019 – atual',text:'Noivas, madrinhas e ensaios fotográficos.'}]),
+    pro('p6','Diego Sato','diego@exemplo.com','São Paulo, SP',['#E0E7FF','#E9BE93','#141414',0,'#2D49A8'],'Professor de inglês e matemática',['educacao'],['remoto','hibrido','presencial'],
+      'Aulas particulares com plano de estudo por objetivo: prova, viagem, entrevista ou reforço escolar.',
+      ['Inglês conversação','Matemática','ENEM','Preparação para entrevistas'],
+      [{title:'Professor particular',place:'Online e presencial',period:'2019 – atual',text:'Alunos do ensino fundamental a adultos.'}]),
+    pro('p7','Beatriz Lins','beatriz@exemplo.com','Sorocaba, SP',['#FFE3DE','#C98B68','#6B2A1B',3,'#C03A3A'],'Gestora de redes sociais',['marketing','design'],['remoto'],
+      'Planejo, produzo e acompanho o conteúdo do seu negócio, com relatório mensal em linguagem simples.',
+      ['Instagram','Anúncios online','Calendário editorial','Redação'],
+      [{title:'Social media freelancer',place:'Remoto',period:'2022 – atual',text:'Cafeterias, clínicas e lojas de roupa.'}]),
+    pro('p8','Valdir Souza','valdir@exemplo.com','Campinas, SP',['#DCEAF2','#B77B57','#9A9A9A',4,'#315B73'],'Fretes e mudanças',['transporte'],['presencial'],
+      'Caminhão baú e dois ajudantes. Embalo os móveis frágeis e cumpro o horário.',
+      ['Mudanças residenciais','Carretos','Montagem de móveis'],
+      [{title:'Transportador autônomo',place:'Interior de SP',period:'2010 – atual',text:'Mudanças e entregas para lojas de móveis.'}])
+  ];
+
+  const sv = (id, proId, title, category, price, description) => ({ id, proId, title, category, price, description, image:null });
+  const services = [
+    sv('s1','p1','Formatação de computadores','tecnologia',120,'Backup dos seus arquivos, instalação limpa do sistema, drivers e antivírus configurado.'),
+    sv('s2','p1','Instalação de programas','tecnologia',60,'Pacote de escritório, ferramentas de trabalho e impressoras funcionando.'),
+    sv('s3','p1','Montagem de computadores','tecnologia',180,'Ajuda na escolha das peças, montagem, organização dos cabos e testes de temperatura.'),
+    sv('s4','p1','Manutenção de notebooks','manutencao',150,'Limpeza interna, troca de pasta térmica, SSD, memória, tela ou bateria.'),
+    sv('s5','p2','Identidade visual completa','design',1200,'Logotipo, cores, tipografia e manual de aplicação.'),
+    sv('s6','p2','Pacote de artes para redes','design',350,'12 artes editáveis no padrão da sua marca.'),
+    sv('s7','p2','Embalagens e rótulos','design',null,'Projeto gráfico pronto para impressão.'),
+    sv('s8','p3','Pintura de ambientes','construcao',450,'Preparação de parede, proteção dos móveis e duas demãos.'),
+    sv('s9','p3','Troca de piso e revestimento','construcao',null,'Remoção, nivelamento e assentamento.'),
+    sv('s10','p3','Pequenos reparos','manutencao',100,'Infiltrações, trincas, rejuntes e portas.'),
+    sv('s11','p4','Limpeza residencial','domesticos',180,'Diária de até 8 horas com checklist por ambiente.'),
+    sv('s12','p4','Limpeza pós-obra','domesticos',320,'Remoção de poeira fina, respingos e manchas.'),
+    sv('s13','p5','Maquiagem social','beleza',160,'Preparação de pele, maquiagem e cílios.'),
+    sv('s14','p5','Design de sobrancelhas','beleza',55,'Mapeamento, design e henna opcional.'),
+    sv('s15','p6','Aula de inglês','educacao',80,'Aula individual de 60 minutos com material incluso.'),
+    sv('s16','p6','Reforço de matemática','educacao',70,'Fundamental e médio, com lista de exercícios.'),
+    sv('s17','p7','Gestão de Instagram','marketing',900,'Plano mensal com 12 publicações e relatório.'),
+    sv('s18','p7','Campanha de anúncios','marketing',500,'Configuração, testes e otimização por 30 dias.'),
+    sv('s19','p8','Mudança residencial','transporte',600,'Caminhão, dois ajudantes e proteção dos móveis.'),
+    sv('s20','p8','Carreto rápido','transporte',120,'Para um móvel ou poucos volumes na mesma cidade.')
+  ];
+  const pf = (id, proId, title, category, variant) => ({ id, proId, title, category, variant, image:null });
+  const portfolio = [
+    pf('f1','p1','Rede Wi-Fi de uma clínica','tecnologia',1), pf('f2','p1','PC para edição de vídeo','tecnologia',2), pf('f3','p1','Recuperação de notebook','manutencao',3),
+    pf('f4','p2','Marca Café Aurora','design',0), pf('f5','p2','Rótulos de geleias','design',2), pf('f6','p2','Cardápio ilustrado','design',1),
+    pf('f7','p3','Fachada renovada','construcao',1), pf('f8','p3','Banheiro revestido','construcao',3),
+    pf('f9','p4','Organização de closet','domesticos',2), pf('f10','p5','Noiva em dia de campo','beleza',0), pf('f11','p5','Formatura','beleza',1),
+    pf('f12','p6','Material de conversação','educacao',3), pf('f13','p7','Calendário de lançamento','marketing',2), pf('f14','p8','Mudança de escritório','transporte',0)
+  ];
+
+  const op = (id, clientId, title, category, description, location, mode, budget, due, days, status = 'aberta') =>
+    ({ id, clientId, title, category, description, location, mode, budget, deadline:ahead(due), images:[], createdAt:ago(days, 2), status, acceptedProposalId:null, proDone:false, completedAt:null });
+  const opportunities = [
+    op('o1','c1','Identidade visual para meu ateliê','design','Estou reposicionando meu ateliê de costura criativa e preciso de logotipo, paleta e etiquetas para as peças. Gosto de algo delicado, sem ser infantil.','Campinas, SP','remoto',1500,20,2),
+    op('o2','c1','Rede Wi-Fi caindo no ateliê','tecnologia','O sinal cai várias vezes ao dia e a maquininha de cartão para de funcionar. São duas salas e uma parede grossa no meio.','Campinas, SP','presencial',300,6,4,'andamento'),
+    op('o3','c1','Limpeza pós-obra do ateliê','domesticos','Pintamos o espaço e ficou muita poeira. Cerca de 60 m², com vitrine de vidro.','Campinas, SP','presencial',350,-8,18,'concluida'),
+    op('o4','c2','Gestão do Instagram da cafeteria','marketing','Queremos publicar três vezes por semana e divulgar o brunch de sábado. Temos fotos, falta planejamento e texto.','São Paulo, SP','remoto',1000,30,1),
+    op('o5','c3','Pintura do salão de festas','construcao','Salão de 80 m² com teto em gesso. Precisa ficar pronto antes das festas de fim de ano. Tinta por conta do condomínio.','Valinhos, SP','presencial',2200,12,0),
+    op('o6','c2','Mudança de equipamentos da cozinha','transporte','Dois freezers, um forno e bancadas para o novo endereço, a 4 km.','São Paulo, SP','presencial',null,9,3),
+    op('o7','c3','Aulas de inglês para adolescente','educacao','Minha filha de 14 anos precisa de reforço duas vezes por semana, de preferência à tarde.','Valinhos, SP','hibrido',640,25,5),
+    op('o8','c2','Notebook do caixa muito lento','tecnologia','Demora dez minutos para ligar e trava ao emitir nota. Preciso resolver sem perder os arquivos.','São Paulo, SP','presencial',250,5,0),
+    op('o9','c3','Maquiagem para confraternização','beleza','Três pessoas, sábado à tarde, no próprio condomínio.','Valinhos, SP','presencial',420,11,6),
+    op('o10','c1','Conserto da porta de correr','manutencao','A porta do estoque saiu do trilho e está difícil de fechar.','Campinas, SP','presencial',null,14,1)
+  ];
+
+  const pr = (id, oppId, proId, price, days, solution, message, d, status = 'pendente') =>
+    ({ id, oppId, proId, price, days, solution, message, status, createdAt:ago(d, 1), note:'' });
+  const proposals = [
+    pr('r1','o1','p2',1350,15,'Briefing, duas rotas de logotipo, paleta, etiquetas e manual curto de uso.','Oi, Marina! Adorei a ideia do ateliê. Posso mostrar referências antes de começar.',1),
+    pr('r2','o1','p7',900,10,'Logotipo, paleta e um kit de artes para o lançamento nas redes.','Consigo entregar rápido e já deixar seu Instagram com a cara nova.',1),
+    pr('r3','o2','p1',280,2,'Medição do sinal, reposicionamento do roteador e instalação de um ponto de acesso.','Posso ir amanhã de manhã.',3,'aceita'),
+    pr('r4','o3','p4',320,1,'Limpeza pós-obra completa, incluindo vidros.','Levo todos os produtos.',17,'aceita'),
+    pr('r5','o4','p7',950,30,'Calendário mensal, 12 publicações com legenda e relatório.','Já trabalhei com duas cafeterias e sei o que costuma engajar no brunch.',0),
+    pr('r6','o4','p2',1100,30,'Direção de arte e 12 peças no padrão visual da cafeteria.','Posso cuidar do visual e deixar os modelos editáveis.',0),
+    pr('r7','o5','p3',2100,6,'Lixamento, massa, selador e duas demãos nas paredes e no teto.','Passo aí para medir sem custo.',0),
+    pr('r8','o7','p6',600,30,'Oito aulas no mês, alternando conversação e gramática.','A primeira aula é um diagnóstico, sem pressão.',4),
+    pr('r9','o8','p1',230,2,'Backup, troca por SSD (peça à parte) e reinstalação do sistema.','Atendo na cafeteria fora do horário de pico.',0)
+  ];
+  opportunities.find(o => o.id === 'o2').acceptedProposalId = 'r3';
+  const o3 = opportunities.find(o => o.id === 'o3'); o3.acceptedProposalId = 'r4'; o3.proDone = true; o3.completedAt = ago(7);
+
+  const rv = (fromId, toId, rating, comment, jobTitle, d, oppId = null) =>
+    ({ id:`v${fromId}${toId}${d}`, fromId, toId, rating, comment, jobTitle, oppId, createdAt:ago(d) });
+  const reviews = [
+    rv('c2','p1',5,'Resolveu o computador do caixa no mesmo dia e explicou tudo.','Suporte no caixa',40),
+    rv('c3','p1',5,'Pontual e cuidadoso com os arquivos.','Formatação de notebook',75),
+    rv('c1','p1',4,'Ótimo trabalho, só atrasou um pouco para chegar.','Instalação de impressora',120),
+    rv('c2','p2',5,'A marca nova mudou o jeito que os clientes veem a cafeteria.','Identidade da cafeteria',60),
+    rv('c1','p2',5,'Muito atenciosa e criativa.','Cartões do ateliê',150),
+    rv('c3','p3',5,'Obra limpa e dentro do prazo.','Pintura da guarita',33),
+    rv('c1','p3',4,'Bom acabamento e preço justo.','Reparo de infiltração',90),
+    rv('c3','p4',5,'Caprichosa demais. Já agendei de novo.','Limpeza do salão',28),
+    rv('c2','p5',5,'A maquiagem durou a festa inteira.','Maquiagem para evento',55),
+    rv('c3','p5',4,'Gostei muito do resultado.','Sobrancelhas',80),
+    rv('c1','p6',5,'Aulas leves e objetivas.','Inglês para viagem',100),
+    rv('c2','p7',4,'Bons resultados e relatórios claros.','Campanha de inverno',70),
+    rv('c3','p8',5,'Nada quebrou e chegou no horário.','Mudança de móveis',45),
+    rv('p1','c1',5,'Explicou o problema com clareza e pagou no combinado.','Instalação de impressora',119),
+    rv('p4','c1',5,'Cliente muito gentil, tudo organizado.','Limpeza pós-obra do ateliê',6,'o3')
+  ];
+
+  const msg = (id, from, text, d, h = 0) => ({ id, from, text, at:ago(d, h) });
+  const conversations = [
+    { id:'k1', clientId:'c1', proId:'p1', oppId:'o2', seen:{ c1:ago(2), p1:ago(0) }, messages:[
+      msg('m1','system','Proposta aceita. O serviço está em andamento.',2,5),
+      msg('m2','p1','Oi, Marina! Consigo passar aí amanhã às 9h. Pode ser?',2,4),
+      msg('m3','c1','Pode sim. A entrada é pela porta lateral.',2,3),
+      msg('m4','p1','Fechado. Instalei um ponto de acesso na segunda sala. Pode testar a maquininha e me contar?',0,3)] },
+    { id:'k2', clientId:'c1', proId:'p2', oppId:'o1', seen:{ c1:ago(0), p2:ago(0) }, messages:[
+      msg('m5','p2','Marina, você já tem alguma cor que não abre mão?',1,2),
+      msg('m6','c1','Um verde sálvia que uso nas embalagens.',1,1),
+      msg('m7','p2','Perfeito, vou considerar na proposta de paleta.',1)] },
+    { id:'k3', clientId:'c2', proId:'p1', oppId:'o8', seen:{ c2:ago(0), p1:ago(1) }, messages:[
+      msg('m8','c2','Rafael, o notebook precisa ficar com você ou resolve aqui?',0,1)] }
+  ];
+
+  const notifications = [
+    { id:'n1', userId:'c1', text:'Camila Duarte enviou uma proposta para "Identidade visual para meu ateliê".', link:'oportunidade-o1', at:ago(1,1), read:false },
+    { id:'n2', userId:'c1', text:'Avalie Rosa Meireles pela limpeza pós-obra.', link:'oportunidade-o3', at:ago(7), read:false },
+    { id:'n3', userId:'p1', text:'Sua proposta para "Rede Wi-Fi caindo no ateliê" foi aceita.', link:'oportunidade-o2', at:ago(2,5), read:false }
+  ];
+
+  return { version:1, users, services, portfolio, opportunities, proposals, reviews, conversations, notifications };
+}
+
+/*
+ * Camada de dados e regras de negócio.
+ * As telas só falam com `Store`. Para usar Supabase, troque o `Adapter` e transforme
+ * as ações abaixo em chamadas assíncronas (ver supabase/schema.sql).
+ */
+const Adapter = {
+  KEY:'quebragalho.v1', SESSION:'quebragalho.session', mem:{}, failed:false,
+  read(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : (this.mem[k] ?? null); } catch (e) { return this.mem[k] ?? null; } },
+  write(k, v) { this.mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); this.failed = false; } catch (e) { this.failed = true; } },
+  remove(k) { delete this.mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+/* Celular e CPF: só dígitos para comparar; o celular é guardado como (DD) 9XXXX-XXXX e o CPF com 11 números. */
+const onlyDigits = v => String(v || '').replace(/\D/g, '');
+const fmtPhone = v => {
+  let d = onlyDigits(v);
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);
+  d = d.slice(0, 11);
+  if (d.length <= 2) return d.length ? '(' + d : '';
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+};
+const phoneKey = v => { const d = onlyDigits(v); return d.length > 11 && d.startsWith('55') ? d.slice(2) : d; };
+const cpfOk = v => /^\d{11}$/.test(v);
+
+/* Contas de demonstração ganham celular e CPF próprios (antes todas repetiam o mesmo número). */
+function fixDemoContacts(db) {
+  let n = 0;
+  db.users.forEach(u => {
+    if (!u.demo) return; n++;
+    if (!u.cpf) u.cpf = '5200000' + String(n).padStart(4, '0');
+    if (phoneKey(u.phone) === '19900000000' || !phoneKey(u.phone)) u.phone = '(19) 99000-' + String(n).padStart(4, '0');
+  });
+  return db;
+}
+
+const Store = (() => {
+  let db = Adapter.read(Adapter.KEY);
+  if (!db || db.version !== 1) db = buildSeed();
+  fixDemoContacts(db);
+  let sessionId = Adapter.read(Adapter.SESSION);
+  const save = () => Adapter.write(Adapter.KEY, db);
+  const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const nowISO = () => new Date().toISOString();
+  const fail = m => { throw new Error(m); };
+  const me = () => db.users.find(u => u.id === sessionId) || null;
+  const user = id => db.users.find(u => u.id === id);
+  const opp = id => db.opportunities.find(o => o.id === id);
+  const proposal = id => db.proposals.find(p => p.id === id);
+  const need = role => { const u = me(); if (!u || (role && u.role !== role)) fail('Ação indisponível para este tipo de conta.'); return u; };
+  const notify = (userId, text, link) => db.notifications.unshift({ id:uid('n'), userId, text, link, at:nowISO(), read:false });
+
+  function conversationFor(clientId, proId, oppId) {
+    let c = db.conversations.find(k => k.clientId === clientId && k.proId === proId);
+    if (!c) { c = { id:uid('k'), clientId, proId, oppId:oppId || null, seen:{}, messages:[] }; db.conversations.push(c); }
+    if (oppId) c.oppId = oppId;
+    return c;
+  }
+  const pushMessage = (c, from, text) => { c.messages.push({ id:uid('m'), from, text, at:nowISO() }); if (from !== 'system') c.seen[from] = nowISO(); };
+
+  return {
+    get db() { return db; }, me, user, opp, proposal,
+    reset() { db = buildSeed(); sessionId = null; Adapter.remove(Adapter.SESSION); save(); },
+
+    /* ---------- consultas ---------- */
+    pros: () => db.users.filter(u => u.role === 'pro'),
+    servicesOf: id => db.services.filter(s => s.proId === id),
+    proposalsFor: oppId => db.proposals.filter(p => p.oppId === oppId),
+    proposalsBy: proId => db.proposals.filter(p => p.proId === proId),
+    myProposal: (oppId, proId) => db.proposals.find(p => p.oppId === oppId && p.proId === proId && p.status !== 'cancelada'),
+    reviewsOf: id => db.reviews.filter(r => r.toId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    reviewBy: (oppId, fromId) => db.reviews.find(r => r.oppId === oppId && r.fromId === fromId),
+    rating(id) { const r = db.reviews.filter(x => x.toId === id); return { count:r.length, avg:r.length ? r.reduce((s, x) => s + x.rating, 0) / r.length : 0 }; },
+    minPrice(id) { const p = db.services.filter(s => s.proId === id && s.price).map(s => s.price); return p.length ? Math.min(...p) : null; },
+    proOf(o) { const p = o.acceptedProposalId && proposal(o.acceptedProposalId); return p ? user(p.proId) : null; },
+    conversationsOf: id => db.conversations.filter(c => c.clientId === id || c.proId === id)
+      .sort((a, b) => ((b.messages.at(-1) || {}).at || '9').localeCompare((a.messages.at(-1) || {}).at || '9')),
+    unread(c, id) { const seen = c.seen[id] || ''; return c.messages.filter(m => m.from !== id && m.from !== 'system' && m.at > seen).length; },
+    notificationsOf: id => db.notifications.filter(n => n.userId === id),
+
+    /* ---------- conta ---------- */
+    login(id, password) {
+      id = String(id || '').trim();
+      const u = id.includes('@')
+        ? db.users.find(x => x.email.toLowerCase() === id.toLowerCase())
+        : db.users.find(x => phoneKey(x.phone) === phoneKey(id));
+      if (!u || u.password !== password) fail('E-mail/celular ou senha incorretos.');
+      sessionId = u.id; Adapter.write(Adapter.SESSION, sessionId); return u;
+    },
+    loginAs(id) { sessionId = id; Adapter.write(Adapter.SESSION, id); },
+    logout() { sessionId = null; Adapter.remove(Adapter.SESSION); },
+    emailTaken: email => db.users.some(u => u.email.toLowerCase() === email.trim().toLowerCase()),
+    phoneTaken: (phone, exceptId) => db.users.some(u => u.id !== exceptId && phoneKey(u.phone) === phoneKey(phone)),
+    cpfTaken: cpf => db.users.some(u => u.cpf && u.cpf === cpf),
+    register(data) {
+      if (this.emailTaken(data.email)) fail('Já existe uma conta com esse e-mail.');
+      if (this.phoneTaken(data.phone)) fail('Já existe uma conta com esse celular.');
+      if (this.cpfTaken(data.cpf)) fail('Já existe uma conta com esse CPF.');
+      const looks = [['#DCE8FF','#D9A07A','#2B1D16',0,'#1557D6'],['#E2F5EC','#E8B48F','#4A2C20',1,'#12815D'],['#FDEBD9','#9C6444','#1B1412',3,'#B4571B']];
+      const u = Object.assign({ id:uid(data.role === 'pro' ? 'p' : 'c'), city:'', bio:'', look:looks[db.users.length % 3], createdAt:nowISO() }, data);
+      if (u.role === 'pro') Object.assign(u, { skills:u.skills || [], experiences:u.experiences || [], modes:u.modes || ['presencial'] });
+      db.users.push(u);
+      notify(u.id, 'Boas-vindas ao Quebra Galho! Complete seu perfil quando quiser.', 'perfil');
+      this.loginAs(u.id); save(); return u;
+    },
+    resetPassword(email, password) {
+      const u = db.users.find(x => x.email.toLowerCase() === email.trim().toLowerCase());
+      if (!u) fail('Não encontramos uma conta com esse e-mail.');
+      u.password = password; save();
+    },
+    updateProfile(patch) { Object.assign(need(), patch); save(); },
+
+    /* ---------- vitrine ---------- */
+    saveService(data, id) {
+      const u = need('pro');
+      if (id) Object.assign(db.services.find(s => s.id === id && s.proId === u.id), data);
+      else db.services.push(Object.assign({ id:uid('s'), proId:u.id, image:null }, data));
+      save();
+    },
+    deleteService(id) { const u = need('pro'); db.services = db.services.filter(s => !(s.id === id && s.proId === u.id)); save(); },
+
+    /* ---------- oportunidades e propostas ---------- */
+    publish(data) {
+      const u = need('client');
+      const o = Object.assign({ id:uid('o'), clientId:u.id, createdAt:nowISO(), status:'aberta', acceptedProposalId:null, proDone:false, completedAt:null, images:[] }, data);
+      db.opportunities.push(o); save(); return o;
+    },
+    cancelOpportunity(id) {
+      const u = need('client'), o = opp(id);
+      if (!o || o.clientId !== u.id || o.status !== 'aberta') fail('Só é possível cancelar uma oportunidade aberta.');
+      o.status = 'cancelada';
+      this.proposalsFor(id).filter(p => p.status === 'pendente').forEach(p => { p.status = 'cancelada'; p.note = 'O contratante cancelou a oportunidade.'; notify(p.proId, `A oportunidade "${o.title}" foi cancelada.`, 'propostas'); });
+      save();
+    },
+    sendProposal(oppId, data) {
+      const u = need('pro'), o = opp(oppId);
+      if (!o || o.status !== 'aberta') fail('Esta oportunidade não recebe mais propostas.');
+      if (this.myProposal(oppId, u.id)) fail('Você já enviou uma proposta para esta oportunidade.');
+      db.proposals.push(Object.assign({ id:uid('r'), oppId, proId:u.id, status:'pendente', createdAt:nowISO(), note:'' }, data));
+      notify(o.clientId, `${u.name} enviou uma proposta para "${o.title}".`, 'oportunidade-' + o.id); save();
+    },
+    cancelProposal(id) {
+      const u = need('pro'), p = proposal(id);
+      if (!p || p.proId !== u.id || p.status !== 'pendente') fail('Só propostas pendentes podem ser canceladas.');
+      p.status = 'cancelada'; p.note = 'Cancelada por você.'; save();
+    },
+    refuseProposal(id) {
+      const u = need('client'), p = proposal(id), o = opp(p.oppId);
+      if (o.clientId !== u.id || p.status !== 'pendente') fail('Esta proposta não pode mais ser recusada.');
+      p.status = 'recusada'; p.note = 'Recusada pelo contratante.';
+      notify(p.proId, `Sua proposta para "${o.title}" foi recusada.`, 'propostas'); save();
+    },
+    acceptProposal(id) {
+      const u = need('client'), p = proposal(id), o = opp(p.oppId);
+      if (o.clientId !== u.id || o.status !== 'aberta' || p.status !== 'pendente') fail('Esta proposta não pode mais ser aceita.');
+      o.status = 'andamento'; o.acceptedProposalId = p.id; p.status = 'aceita';
+      this.proposalsFor(o.id).filter(x => x.id !== p.id && x.status === 'pendente').forEach(x => {
+        x.status = 'recusada'; x.note = 'Encerrada: outra proposta foi escolhida.';
+        notify(x.proId, `A oportunidade "${o.title}" foi fechada com outro profissional.`, 'propostas');
+      });
+      const c = conversationFor(u.id, p.proId, o.id);
+      pushMessage(c, 'system', `Proposta aceita para "${o.title}". O serviço está em andamento.`);
+      notify(p.proId, `Sua proposta para "${o.title}" foi aceita!`, 'oportunidade-' + o.id);
+      save(); return c;
+    },
+    markDelivered(oppId) {
+      const u = need('pro'), o = opp(oppId), p = this.proOf(o);
+      if (!p || p.id !== u.id || o.status !== 'andamento') fail('Ação indisponível.');
+      o.proDone = true;
+      pushMessage(conversationFor(o.clientId, u.id, o.id), 'system', `${u.name} informou que terminou o serviço. Falta a confirmação do contratante.`);
+      notify(o.clientId, `${u.name} terminou "${o.title}". Confirme a conclusão.`, 'oportunidade-' + o.id); save();
+    },
+    complete(oppId) {
+      const u = need('client'), o = opp(oppId);
+      if (o.clientId !== u.id || o.status !== 'andamento') fail('Só serviços em andamento podem ser concluídos.');
+      o.status = 'concluida'; o.completedAt = nowISO();
+      const p = this.proOf(o);
+      pushMessage(conversationFor(u.id, p.id, o.id), 'system', `Serviço "${o.title}" concluído. Vocês já podem se avaliar.`);
+      notify(p.id, `"${o.title}" foi concluído. Avalie o contratante.`, 'oportunidade-' + o.id); save();
+    },
+    review(oppId, rating, comment) {
+      const u = need(), o = opp(oppId), p = this.proOf(o);
+      if (!o || o.status !== 'concluida') fail('Só é possível avaliar depois da conclusão.');
+      if (u.id !== o.clientId && u.id !== (p && p.id)) fail('Apenas quem participou pode avaliar.');
+      if (this.reviewBy(oppId, u.id)) fail('Você já avaliou este serviço.');
+      if (!(rating >= 1 && rating <= 5)) fail('Escolha de 1 a 5 estrelas.');
+      const toId = u.id === o.clientId ? p.id : o.clientId;
+      db.reviews.push({ id:uid('v'), oppId, fromId:u.id, toId, rating, comment, jobTitle:o.title, createdAt:nowISO() });
+      notify(toId, `${u.name} avaliou você com ${rating} estrela${rating > 1 ? 's' : ''}.`, 'perfil'); save();
+    },
+    /* Apenas para a demonstração: cria propostas de profissionais fictícios. */
+    simulateProposals(oppId) {
+      const o = opp(oppId);
+      if (!o || o.status !== 'aberta') fail('Esta oportunidade não recebe mais propostas.');
+      const pool = this.pros().filter(p => p.demo && !this.myProposal(oppId, p.id))
+        .sort((a, b) => (b.categories.includes(o.category) ? 1 : 0) - (a.categories.includes(o.category) ? 1 : 0)).slice(0, 3);
+      const base = o.budget || 400;
+      pool.forEach((p, i) => db.proposals.push({ id:uid('r'), oppId, proId:p.id, status:'pendente', createdAt:nowISO(), note:'',
+        price:Math.round(base * [0.95, 0.82, 1.08][i] / 10) * 10, days:[5, 8, 3][i],
+        solution:['Visita ou conversa inicial, execução completa e revisão no final.','Execução em etapas, com atualização a cada avanço.','Atendimento prioritário, entrega rápida e garantia de ajustes.'][i],
+        message:'Olá! Tenho disponibilidade e posso tirar suas dúvidas por aqui.' }));
+      notify(o.clientId, `Você recebeu ${pool.length} propostas para "${o.title}".`, 'oportunidade-' + o.id); save();
+      return pool.length;
+    },
+
+    /* ---------- mensagens ---------- */
+    startConversation(otherId, oppId) {
+      const u = need(), other = user(otherId);
+      if (!other || other.role === u.role) fail('Conversas são entre contratantes e profissionais.');
+      const c = u.role === 'client' ? conversationFor(u.id, otherId, oppId) : conversationFor(otherId, u.id, oppId);
+      save(); return c;
+    },
+    send(convId, text) { const u = need(), c = db.conversations.find(k => k.id === convId); pushMessage(c, u.id, text); save(); return c; },
+    autoReply(convId, fromId) {
+      const c = db.conversations.find(k => k.id === convId); if (!c) return;
+      const replies = ['Recebi sua mensagem! Já te respondo com os detalhes.','Combinado. Pode me passar o melhor horário?','Ótimo, obrigado pelo retorno!','Perfeito, vou me organizar por aqui.'];
+      c.messages.push({ id:uid('m'), from:fromId, text:replies[c.messages.length % replies.length], at:nowISO(), auto:true }); save();
+    },
+    markSeen(convId) { const u = need(), c = db.conversations.find(k => k.id === convId); if (c && this.unread(c, u.id)) { c.seen[u.id] = nowISO(); save(); } },
+    readNotifications() { const u = need(); db.notifications.filter(n => n.userId === u.id).forEach(n => n.read = true); save(); }
+  };
+})();
+
+/* Utilidades e componentes reutilizáveis. */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const money = v => v ? v.toLocaleString('pt-BR', { style:'currency', currency:'BRL', maximumFractionDigits:v % 1 ? 2 : 0 }) : null;
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const firstName = u => u.name.split(' ')[0];
+const dateBR = iso => new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' }).replace(/ de /g, ' ');
+const timeBR = iso => new Date(iso).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+function relative(iso) {
+  const d0 = new Date(iso); d0.setHours(0, 0, 0, 0);
+  const d1 = new Date(); d1.setHours(0, 0, 0, 0);
+  const d = Math.round((d1 - d0) / 864e5);
+  return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : d < 30 ? `há ${d} dias` : dateBR(iso);
+}
+const MODES = { presencial:'Presencial', remoto:'Remoto', hibrido:'Híbrido' };
+const OPP_STATUS = { aberta:['Aberta','blue'], andamento:['Em andamento','amber'], concluida:['Concluído','green'], cancelada:['Cancelada','gray'] };
+const PROP_STATUS = { pendente:['Pendente','amber'], aceita:['Aceita','green'], recusada:['Recusada','red'], cancelada:['Cancelada','gray'] };
+const badge = ([label, tone]) => `<span class="badge ${tone}">${label}</span>`;
+
+function avatar(u, size = 44) {
+  const inner = u.photo ? `<img src="${esc(u.photo)}" alt="">` : avatarSvg(u.look);
+  return `<span class="avatar" style="width:${size}px;height:${size}px" role="img" aria-label="Foto de ${esc(u.name)}">${inner}</span>`;
+}
+function stars(value) {
+  let s = '';
+  for (let i = 1; i <= 5; i++) s += `<span class="${i <= Math.round(value) ? 'on' : ''}">${icon('star', 15)}</span>`;
+  return `<span class="stars" aria-label="${value.toFixed(1)} de 5">${s}</span>`;
+}
+function ratingLine(id) {
+  const r = Store.rating(id);
+  return r.count ? `<span class="rating"><span class="stars"><span class="on">${icon('star', 15)}</span></span><b>${r.avg.toFixed(1).replace('.', ',')}</b> <small>(${r.count} ${r.count > 1 ? 'avaliações' : 'avaliação'})</small></span>` : `<span class="rating"><small>Novo na plataforma</small></span>`;
+}
+const catTag = id => { const c = catById(id); return `<span class="tag">${icon(c.icon, 14)}${c.name}</span>`; };
+const meta = (ic, text) => `<span class="meta">${icon(ic, 15)}${text}</span>`;
+const thumb = (item, i = 0) => item.image ? `<img class="art" src="${esc(item.image)}" alt="">` : art(item.category, item.variant ?? i);
+
+function empty(ic, title, text, action = '') {
+  return `<div class="empty">${icon(ic, 34)}<h3>${title}</h3><p>${text}</p>${action}</div>`;
+}
+function pageHead(title, sub = '', action = '', back = false) {
+  return `${back ? `<button class="link back" data-action="back">${icon('back', 18)}Voltar</button>` : ''}<header class="page-head"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${action}</header>`;
+}
+const section = (title, body, link = '') => `<section class="block"><div class="block-head"><h2>${title}</h2>${link}</div>${body}</section>`;
+const tabs = (items, current, base) => `<nav class="tabs">${items.map(([id, label, n]) => `<a href="#${base}-${id}" class="${id === current ? 'on' : ''}">${label}${n != null ? ` <span>${n}</span>` : ''}</a>`).join('')}</nav>`;
+
+function proCard(p) {
+  const price = Store.minPrice(p.id);
+  return `<a class="card pro-card" href="#profissional-${p.id}">
+    <div class="pro-top">${avatar(p, 56)}<div><h3>${esc(p.name)}</h3><p class="headline">${esc(p.headline)}</p>${ratingLine(p.id)}</div></div>
+    <p class="clamp">${esc(p.bio)}</p>
+    <div class="row wrap">${meta('pin', esc(p.city || 'Local não informado'))}${meta('briefcase', p.modes.map(m => MODES[m]).join(' · '))}</div>
+    <div class="card-foot"><span>${price ? `A partir de <b>${money(price)}</b>` : 'Preço a combinar'}</span><span class="link">Ver perfil ${icon('arrow', 16)}</span></div>
+  </a>`;
+}
+function oppCard(o) {
+  const u = Store.me(), n = Store.proposalsFor(o.id).filter(p => p.status !== 'cancelada').length;
+  const mine = u.role === 'pro' && Store.myProposal(o.id, u.id);
+  return `<a class="card opp-card" href="#oportunidade-${o.id}">
+    <div class="row between">${catTag(o.category)}${o.clientId === u.id || o.status !== 'aberta' ? badge(OPP_STATUS[o.status]) : mine ? badge(['Proposta enviada','green']) : `<small class="muted">${relative(o.createdAt)}</small>`}</div>
+    <h3>${esc(o.title)}</h3><p class="clamp">${esc(o.description)}</p>
+    <div class="row wrap">${meta('pin', esc(o.location))}${meta('briefcase', MODES[o.mode])}${meta('clock', 'Até ' + dateBR(o.deadline))}</div>
+    <div class="card-foot"><span>${o.budget ? `Orçamento <b>${money(o.budget)}</b>` : 'Orçamento a combinar'}</span><span class="muted">${n} proposta${n === 1 ? '' : 's'} · ${relative(o.createdAt)}</span></div>
+  </a>`;
+}
+function serviceCard(s, i, own = false) {
+  return `<article class="card service-card">
+    <button class="cover" data-action="service" data-id="${s.id}" aria-label="Ver detalhes de ${esc(s.title)}">${thumb(s, i)}</button>
+    <div class="service-body">${catTag(s.category)}<h3>${esc(s.title)}</h3><p class="clamp">${esc(s.description)}</p>
+    <div class="card-foot"><span>${s.price ? `A partir de <b>${money(s.price)}</b>` : 'A combinar'}</span>
+    ${own ? `<span class="row"><button class="icon-btn" data-action="edit-service" data-id="${s.id}" aria-label="Editar">${icon('edit', 18)}</button><button class="icon-btn danger" data-action="delete-service" data-id="${s.id}" aria-label="Excluir">${icon('trash', 18)}</button></span>` : `<button class="link" data-action="service" data-id="${s.id}">Detalhes ${icon('arrow', 16)}</button>`}</div></div>
+  </article>`;
+}
+function reviewList(userId) {
+  const list = Store.reviewsOf(userId);
+  if (!list.length) return empty('star', 'Ainda sem avaliações', 'As avaliações aparecem depois do primeiro serviço concluído.');
+  return `<div class="stack">${list.map(r => { const f = Store.user(r.fromId); return `<article class="review">${avatar(f, 40)}<div><div class="row between wrap"><b>${esc(f.name)}</b><small class="muted">${dateBR(r.createdAt)}</small></div>${stars(r.rating)} <small class="muted">${esc(r.jobTitle)}</small>${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div></article>`; }).join('')}</div>`;
+}
+
+/* ---------- formulários ---------- */
+const field = (label, name, o = {}) => `<label class="field" for="f-${name}"><span>${label}${o.optional ? ' <em>(opcional)</em>' : ''}</span>
+  ${o.textarea ? `<textarea id="f-${name}" name="${name}" rows="${o.rows || 4}" placeholder="${esc(o.ph || '')}">${esc(o.value || '')}</textarea>`
+  : o.options ? `<select id="f-${name}" name="${name}">${o.options.map(([v, l]) => `<option value="${esc(v)}" ${v === (o.value || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
+  : `<input id="f-${name}" name="${name}" type="${o.type || 'text'}" value="${esc(o.value ?? '')}" placeholder="${esc(o.ph || '')}" ${o.attrs || ''}>`}
+  ${o.hint ? `<small class="muted">${o.hint}</small>` : ''}</label>`;
+const catOptions = (first = 'Selecione') => [['', first], ...CATEGORIES.map(c => [c.id, c.name])];
+const modeChecks = selected => `<fieldset class="field"><span>Como você atende</span><div class="row wrap">${Object.entries(MODES).map(([v, l]) => `<label class="check"><input type="checkbox" id="f-modes-${v}" name="modes" value="${v}" ${selected.includes(v) ? 'checked' : ''}> ${l}</label>`).join('')}</div></fieldset>`;
+const fileField = (label, multiple) => `<label class="upload" for="f-files">${icon('image', 24)}<span><b>${label}</b><small>Opcional. A imagem fica salva só neste navegador.</small></span><input id="f-files" type="file" accept="image/*" ${multiple ? 'multiple' : ''} data-upload></label><div class="previews" id="previews"></div>`;
+
+/* ---------- modal e avisos ---------- */
+function openModal(title, body) {
+  closeModal();
+  const el = document.createElement('div');
+  el.className = 'overlay'; el.id = 'overlay';
+  el.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="row between"><h2>${title}</h2><button class="icon-btn" data-action="close" aria-label="Fechar">${icon('x')}</button></div>${body}</div>`;
+  document.body.appendChild(el);
+  const f = el.querySelector('input,textarea,select,.btn'); if (f) f.focus({ preventScroll:true });
+}
+function closeModal() { const o = document.getElementById('overlay'); if (o) o.remove(); }
+function confirmDialog(title, text, label, fn, danger) {
+  openModal(title, `<p>${text}</p><div class="actions"><button class="btn ghost" data-action="close">Voltar</button><button class="btn ${danger ? 'danger' : 'green'}" id="confirm-yes">${label}</button></div>`);
+  document.getElementById('confirm-yes').onclick = () => { closeModal(); fn(); };
+}
+function toast(text, tone = 'ok') {
+  const box = document.getElementById('toasts'), t = document.createElement('div');
+  t.className = 'toast ' + tone; t.innerHTML = icon(tone === 'ok' ? 'check' : 'x', 18) + `<span>${esc(text)}</span>`;
+  while (box.children.length > 1) box.firstChild.remove();
+  box.appendChild(t); setTimeout(() => t.remove(), 3800);
+}
+function showErrors(form, errors) {
+  form.querySelectorAll('.error').forEach(e => e.remove());
+  form.querySelectorAll('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid'));
+  const names = Object.keys(errors);
+  names.forEach((n, i) => {
+    const input = form.elements[n]; if (!input) return;
+    const el = input.length && !input.tagName ? input[0] : input;
+    el.setAttribute('aria-invalid', 'true');
+    (el.closest('.field') || el.parentElement).insertAdjacentHTML('beforeend', `<small class="error">${errors[n]}</small>`);
+    if (!i) el.focus();
+  });
+  return !names.length;
+}
+function readImage(file, max = 640) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Não foi possível ler essa imagem.')); };
+    img.src = url;
+  });
+}
+
+/* Telas públicas: login, cadastro, escolha de conta e recuperação de senha. */
+const Views = {};
+const signup = { role:null, data:{} };
+
+function authShell(content) {
+  return `<div class="auth">
+    <aside class="auth-side">
+      ${logo(44)}
+      <div><h2>Precisa de uma mão? Ache quem resolve.</h2>
+      <p>Publique o serviço, compare propostas e acompanhe tudo até a conclusão.</p>
+      <ul><li>${icon('users', 18)}Perfis com serviços e avaliações</li><li>${icon('compare', 18)}Várias propostas lado a lado</li><li>${icon('chat', 18)}Conversa direta com o profissional</li></ul></div>
+      <small>Protótipo de demonstração. Pessoas, preços e avaliações são fictícios.</small>
+    </aside>
+    <main class="auth-main"><div class="auth-box"><div class="auth-logo">${logo(40)}</div>${content}</div></main>
+  </div>`;
+}
+
+Views.entrar = () => authShell(`
+  <h1>Entrar</h1><p class="muted">Experimente com uma conta pronta ou use a sua.</p>
+  <div class="demo-accounts">
+    ${[['c1','Contratante'],['p1','Profissional']].map(([id, label]) => { const u = Store.user(id); return u ? `<button class="demo-account" data-action="demo" data-id="${id}">${avatar(u, 46)}<span><small>${label}</small><b>${esc(u.name)}</b></span>${icon('arrow', 18)}</button>` : ''; }).join('')}
+  </div>
+  <div class="divider"><span>ou entre com e-mail ou celular</span></div>
+  <form data-form="login" novalidate>
+    ${field('E-mail ou celular', 'login', { ph:'voce@exemplo.com ou (11) 91234-5678', attrs:'autocomplete="username" autocapitalize="none" spellcheck="false" data-login-id' })}
+    ${field('Senha', 'password', { type:'password', attrs:'autocomplete="current-password"', hint:'Contas de demonstração usam a senha demo123.' })}
+    <a class="link right" href="#recuperar">Esqueci minha senha</a>
+    <button class="btn block-btn">Entrar</button>
+  </form>
+  <p class="center">Ainda não tem conta? <a class="link" href="#tipo">Criar conta</a></p>`);
+
+Views.tipo = () => authShell(`
+  <a class="link back" href="#entrar">${icon('back', 18)}Entrar</a>
+  <h1>Como você vai usar?</h1><p class="muted">Cada conta tem uma função. Você escolhe agora.</p>
+  <div class="role-grid">
+    <button class="role-card" data-action="role" data-id="client">${icon('search', 30)}<b>Quero contratar</b><span>Publico serviços, comparo propostas e contrato profissionais.</span></button>
+    <button class="role-card green" data-action="role" data-id="pro">${icon('briefcase', 30)}<b>Quero trabalhar</b><span>Monto meu perfil, mostro trabalhos e envio propostas.</span></button>
+  </div>`);
+
+Views.cadastro = () => {
+  if (!signup.role) return Views.tipo();
+  const d = signup.data, pro = signup.role === 'pro';
+  return authShell(`
+  <a class="link back" href="#tipo">${icon('back', 18)}Tipo de conta</a>
+  <h1>Criar conta</h1><p class="muted">${pro ? 'Etapa 1 de 2 · seus dados' : 'Leva menos de um minuto.'}</p>
+  <form data-form="signup" novalidate>
+    ${field('Nome completo', 'name', { value:d.name, attrs:'autocomplete="name"' })}
+    ${field('E-mail', 'email', { type:'email', value:d.email, attrs:'autocomplete="email"' })}
+    ${field('Senha', 'password', { type:'password', value:d.password, hint:'Mínimo de 6 caracteres. Não use uma senha real nesta demonstração.', attrs:'autocomplete="new-password"' })}
+    ${field('Celular', 'phone', { type:'tel', value:d.phone, ph:'(11) 91234-5678', attrs:'autocomplete="tel-national" inputmode="numeric" maxlength="15" data-phone' })}
+    ${field('CPF', 'cpf', { value:d.cpf, ph:'Somente os 11 números', attrs:'inputmode="numeric" maxlength="11" autocomplete="off" data-cpf', hint:'Digite apenas números, sem pontos nem traço.' })}
+    ${field('Tipo de conta', 'role', { value:signup.role, options:[['client','Contratante'],['pro','Profissional']] })}
+    <button class="btn block-btn">${pro ? 'Continuar' : 'Criar conta'}</button>
+  </form>`);
+};
+
+Views['cadastro-perfil'] = () => {
+  if (!signup.data.name) return Views.tipo();
+  return authShell(`
+  <a class="link back" href="#cadastro">${icon('back', 18)}Dados da conta</a>
+  <h1>Monte seu perfil</h1><p class="muted">Etapa 2 de 2 · é isso que o contratante vê.</p>
+  <form data-form="signup-pro" novalidate>
+    ${field('Especialidade', 'headline', { ph:'Ex.: Eletricista residencial' })}
+    ${field('Categoria principal', 'category', { options:catOptions() })}
+    ${field('Cidade', 'city', { ph:'Ex.: Campinas, SP' })}
+    ${field('Biografia', 'bio', { textarea:true, ph:'Conte sua experiência e como você trabalha.' })}
+    ${field('Habilidades', 'skills', { optional:true, ph:'Separe por vírgulas' })}
+    ${field('Experiência mais recente', 'experience', { optional:true, ph:'Ex.: Autônomo desde 2020' })}
+    ${modeChecks(['presencial'])}
+    <button class="btn green block-btn">Criar meu perfil</button>
+  </form>`);
+};
+
+Views.recuperar = () => authShell(`
+  <a class="link back" href="#entrar">${icon('back', 18)}Entrar</a>
+  <h1>Recuperar senha</h1>
+  <p class="notice">Nesta demonstração nenhum e-mail é enviado. Você define a nova senha aqui mesmo.</p>
+  <form data-form="recover" novalidate>
+    ${field('E-mail da conta', 'email', { type:'email' })}
+    ${field('Nova senha', 'password', { type:'password', attrs:'autocomplete="new-password"' })}
+    <button class="btn block-btn">Salvar nova senha</button>
+  </form>`);
+
+/* Telas do contratante: início, busca de profissionais, publicação e meus serviços. */
+const filters = { pros:{ q:'', cat:'', city:'', mode:'', sort:'rating' }, opps:{ q:'', cat:'', city:'', mode:'', budget:'', sort:'recent' } };
+
+const catStrip = target => `<div class="cats">${CATEGORIES.map(c => `<button class="cat" data-action="cat" data-id="${c.id}" data-target="${target}"><span style="color:${c.c[0]};background:${c.c[0]}17">${icon(c.icon, 24)}</span>${c.name}</button>`).join('')}</div>`;
+
+function clientHome(u) {
+  const mine = Store.db.opportunities.filter(o => o.clientId === u.id);
+  const pending = mine.filter(o => o.status === 'aberta').reduce((n, o) => n + Store.proposalsFor(o.id).filter(p => p.status === 'pendente').length, 0);
+  const toReview = mine.find(o => o.status === 'concluida' && !Store.reviewBy(o.id, u.id));
+  const pros = Store.pros().sort((a, b) => Store.rating(b.id).avg - Store.rating(a.id).avg || Store.rating(b.id).count - Store.rating(a.id).count).slice(0, 4);
+  const recent = [...Store.db.opportunities].filter(o => o.status === 'aberta').sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+  return `
+  <section class="hero"><h1>Olá, ${esc(firstName(u))}!</h1><p>Do que você precisa hoje?</p>
+    <form data-form="home-search" class="searchbar" role="search">${icon('search')}<input id="home-q" name="q" placeholder="Ex.: pintura" aria-label="Pesquisar profissionais"><button class="btn green">Buscar</button></form>
+  </section>
+  <div class="shortcuts">
+    <a class="shortcut primary" href="#publicar">${icon('plus', 24)}<span><b>Publicar serviço</b><small>Receba propostas</small></span></a>
+    <a class="shortcut" href="#profissionais">${icon('users', 24)}<span><b>Procurar profissionais</b><small>Veja perfis e avaliações</small></span></a>
+  </div>
+  <div class="stats">
+    <a href="#servicos-aberta"><b>${mine.filter(o => o.status === 'aberta').length}</b>abertos</a>
+    <a href="#servicos-aberta"><b>${pending}</b>propostas a avaliar</a>
+    <a href="#servicos-andamento"><b>${mine.filter(o => o.status === 'andamento').length}</b>em andamento</a>
+    <a href="#servicos-concluida"><b>${mine.filter(o => o.status === 'concluida').length}</b>concluídos</a>
+  </div>
+  ${toReview ? `<a class="notice action" href="#oportunidade-${toReview.id}">${icon('star')}<span><b>Como foi "${esc(toReview.title)}"?</b> Avalie ${esc(Store.proOf(toReview).name)}.</span>${icon('arrow')}</a>` : ''}
+  ${section('Categorias populares', catStrip('pros'))}
+  ${section('Profissionais recomendados', `<div class="grid">${pros.map(proCard).join('')}</div>`, '<a class="link" href="#profissionais">Ver todos</a>')}
+  ${section('Publicados recentemente', `<div class="grid">${recent.map(oppCard).join('')}</div>`)}`;
+}
+
+const cities = list => [...new Set(list.filter(Boolean))].sort();
+
+function proResults() {
+  const f = filters.pros;
+  let list = Store.pros().filter(p => {
+    const text = norm([p.name, p.headline, p.bio, ...p.skills, ...Store.servicesOf(p.id).map(s => s.title)].join(' '));
+    return (!f.q || text.includes(norm(f.q))) && (!f.cat || p.categories.includes(f.cat) || Store.servicesOf(p.id).some(s => s.category === f.cat))
+      && (!f.city || p.city === f.city) && (!f.mode || p.modes.includes(f.mode));
+  });
+  const by = { rating:(a, b) => Store.rating(b.id).avg - Store.rating(a.id).avg || Store.rating(b.id).count - Store.rating(a.id).count,
+    price:(a, b) => (Store.minPrice(a.id) ?? 1e9) - (Store.minPrice(b.id) ?? 1e9), name:(a, b) => a.name.localeCompare(b.name) };
+  list.sort(by[f.sort]);
+  return `<p class="muted">${list.length} profissiona${list.length === 1 ? 'l' : 'is'}</p>` + (list.length ? `<div class="grid">${list.map(proCard).join('')}</div>`
+    : empty('search', 'Ninguém com esses filtros', 'Tente outra palavra ou remova um filtro.', '<button class="btn ghost" data-action="clear" data-id="pros">Limpar filtros</button>'));
+}
+
+function filterBar(kind, placeholder, cityList) {
+  const f = filters[kind];
+  const sel = (key, label, opts) => `<select id="flt-${kind}-${key}" data-filter="${kind}" data-key="${key}" aria-label="${label}" class="${f[key] && key !== 'sort' ? 'on' : ''}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${f[key] === v ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<div class="filters"><div class="searchbar flat">${icon('search')}<input id="flt-${kind}-q" data-filter="${kind}" data-key="q" value="${esc(f.q)}" placeholder="${placeholder}" aria-label="Pesquisar"></div>
+    <div class="selects">${sel('cat', 'Categoria', catOptions('Todas as categorias'))}
+    ${sel('city', 'Localização', [['', 'Qualquer local'], ...cities(cityList).map(c => [c, c])])}
+    ${sel('mode', 'Tipo de serviço', [['', 'Todo formato'], ...Object.entries(MODES)])}
+    ${kind === 'opps' ? sel('budget', 'Orçamento', [['', 'Todo orçamento'], ['yes', 'Com orçamento informado']]) : ''}
+    ${sel('sort', 'Ordenar', kind === 'pros' ? [['rating', 'Por avaliação'], ['price', 'Menor preço'], ['name', 'Nome']] : [['recent', 'Mais recentes'], ['deadline', 'Prazo mais próximo'], ['budget', 'Maior orçamento']])}
+    <button class="link" data-action="clear" data-id="${kind}">Limpar</button></div></div>`;
+}
+
+Views.profissionais = () => pageHead('Encontrar profissionais', 'Compare avaliações e preços.')
+  + filterBar('pros', 'Nome, habilidade ou serviço', Store.pros().map(p => p.city)) + `<div id="results">${proResults()}</div>`;
+
+Views.publicar = () => {
+  const u = Store.me();
+  return pageHead('Publicar serviço', 'Quanto mais detalhes, melhores as propostas.', '', true) + `
+  <form data-form="publish" class="card form-card" novalidate>
+    ${field('Título do serviço', 'title', { ph:'Ex.: Instalar ventilador de teto', attrs:'maxlength="90"' })}
+    ${field('Categoria', 'category', { options:catOptions() })}
+    ${field('Descrição detalhada', 'description', { textarea:true, rows:5, ph:'O que precisa ser feito, tamanho, materiais, horários…' })}
+    <div class="two">${field('Localização', 'location', { value:u.city, ph:'Cidade, UF' })}
+    ${field('Tipo de serviço', 'mode', { value:'presencial', options:Object.entries(MODES) })}</div>
+    <div class="two">${field('Orçamento disponível (R$)', 'budget', { type:'number', optional:true, attrs:'min="1" step="any" inputmode="decimal"' })}
+    ${field('Prazo desejado', 'deadline', { type:'date', attrs:`min="${new Date().toLocaleDateString('en-CA')}"` })}</div>
+    ${fileField('Adicionar imagens de referência (até 3)', true)}
+    <div class="actions"><button type="button" class="btn ghost" data-action="back">Cancelar</button><button class="btn green">Publicar serviço</button></div>
+  </form>`;
+};
+
+function clientServices(u, tab) {
+  const mine = Store.db.opportunities.filter(o => o.clientId === u.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  tab = OPP_STATUS[tab] ? tab : 'aberta';
+  const list = mine.filter(o => o.status === tab);
+  const labels = { aberta:'Abertos', andamento:'Em andamento', concluida:'Concluídos', cancelada:'Cancelados' };
+  return pageHead('Meus serviços', 'Acompanhe cada contratação.', `<a class="btn green" href="#publicar">${icon('plus', 18)}Publicar</a>`)
+    + tabs(Object.keys(labels).map(k => [k, labels[k], mine.filter(o => o.status === k).length]), tab, 'servicos')
+    + (list.length ? `<div class="grid">${list.map(oppCard).join('')}</div>`
+      : empty('briefcase', 'Nada por aqui', tab === 'aberta' ? 'Publique um serviço para começar a receber propostas.' : 'Nenhum serviço com esse status.', tab === 'aberta' ? '<a class="btn" href="#publicar">Publicar serviço</a>' : ''));
+}
+
+/* Telas do profissional: início, feed de oportunidades, vitrine, contratados e propostas. */
+function proHome(u) {
+  const props = Store.proposalsBy(u.id);
+  const jobs = Store.db.opportunities.filter(o => o.status === 'andamento' && Store.proOf(o)?.id === u.id);
+  const toReview = Store.db.opportunities.find(o => o.status === 'concluida' && Store.proOf(o)?.id === u.id && !Store.reviewBy(o.id, u.id));
+  const match = Store.db.opportunities.filter(o => o.status === 'aberta' && !Store.myProposal(o.id, u.id))
+    .sort((a, b) => (u.categories.includes(b.category) - u.categories.includes(a.category)) || b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
+  const r = Store.rating(u.id);
+  return `
+  <section class="hero"><h1>Olá, ${esc(firstName(u))}!</h1><p>Veja oportunidades que combinam com você.</p>
+    <form data-form="home-search" class="searchbar" role="search">${icon('search')}<input id="home-q" name="q" placeholder="Buscar oportunidades" aria-label="Buscar oportunidades"><button class="btn green">Buscar</button></form>
+  </section>
+  <div class="stats">
+    <a href="#propostas-pendente"><b>${props.filter(p => p.status === 'pendente').length}</b>propostas pendentes</a>
+    <a href="#servicos-contratados"><b>${jobs.length}</b>em andamento</a>
+    <a href="#perfil"><b>${r.count ? r.avg.toFixed(1).replace('.', ',') : '–'}</b>sua nota</a>
+    <a href="#servicos-vitrine"><b>${Store.servicesOf(u.id).length}</b>na vitrine</a>
+  </div>
+  ${!Store.servicesOf(u.id).length ? `<a class="notice action" href="#servicos-vitrine">${icon('plus')}<span><b>Sua vitrine está vazia.</b> Cadastre o primeiro serviço para ser encontrado.</span>${icon('arrow')}</a>` : ''}
+  ${toReview ? `<a class="notice action" href="#oportunidade-${toReview.id}">${icon('star')}<span><b>"${esc(toReview.title)}" foi concluído.</b> Avalie o contratante.</span>${icon('arrow')}</a>` : ''}
+  ${jobs.length ? section('Serviços em andamento', `<div class="grid">${jobs.map(oppCard).join('')}</div>`) : ''}
+  ${section('Oportunidades para você', match.length ? `<div class="grid">${match.map(oppCard).join('')}</div>` : empty('briefcase', 'Você já viu tudo', 'Novas oportunidades aparecem aqui.'), '<a class="link" href="#oportunidades">Ver todas</a>')}
+  ${section('Buscar por categoria', catStrip('opps'))}`;
+}
+
+function oppResults() {
+  const f = filters.opps;
+  const list = Store.db.opportunities.filter(o => o.status === 'aberta'
+    && (!f.q || norm(o.title + ' ' + o.description).includes(norm(f.q))) && (!f.cat || o.category === f.cat)
+    && (!f.city || o.location === f.city) && (!f.mode || o.mode === f.mode) && (!f.budget || o.budget));
+  const by = { recent:(a, b) => b.createdAt.localeCompare(a.createdAt), deadline:(a, b) => a.deadline.localeCompare(b.deadline), budget:(a, b) => (b.budget || 0) - (a.budget || 0) };
+  list.sort(by[f.sort]);
+  return `<p class="muted">${list.length} oportunidade${list.length === 1 ? '' : 's'} aberta${list.length === 1 ? '' : 's'}</p>` + (list.length ? `<div class="grid">${list.map(oppCard).join('')}</div>`
+    : empty('search', 'Nenhuma oportunidade encontrada', 'Tente outra palavra ou remova um filtro.', '<button class="btn ghost" data-action="clear" data-id="opps">Limpar filtros</button>'));
+}
+
+Views.oportunidades = () => pageHead('Oportunidades', 'Serviços publicados por contratantes.')
+  + filterBar('opps', 'Título ou descrição', Store.db.opportunities.map(o => o.location)) + `<div id="results">${oppResults()}</div>`;
+
+function proServices(u, tab) {
+  tab = tab === 'contratados' ? 'contratados' : 'vitrine';
+  const services = Store.servicesOf(u.id);
+  const jobs = Store.db.opportunities.filter(o => Store.proOf(o)?.id === u.id).sort((a, b) => a.status.localeCompare(b.status));
+  return pageHead('Meus serviços', 'Sua vitrine e os trabalhos contratados.', tab === 'vitrine' ? `<button class="btn green" data-action="new-service">${icon('plus', 18)}Novo serviço</button>` : '')
+    + tabs([['vitrine', 'Vitrine', services.length], ['contratados', 'Contratados', jobs.length]], tab, 'servicos')
+    + (tab === 'vitrine'
+      ? (services.length ? `<div class="grid">${services.map((s, i) => serviceCard(s, i, true)).join('')}</div>` : empty('image', 'Sua vitrine está vazia', 'Cadastre cada serviço separadamente, com imagem e preço inicial.', '<button class="btn" data-action="new-service">Cadastrar serviço</button>'))
+      : (jobs.length ? `<div class="grid">${jobs.map(oppCard).join('')}</div>` : empty('briefcase', 'Nenhum serviço contratado ainda', 'Quando um contratante aceitar sua proposta, ele aparece aqui.', '<a class="btn" href="#oportunidades">Ver oportunidades</a>')));
+}
+
+Views.propostas = tab => {
+  const u = Store.me();
+  const all = Store.proposalsBy(u.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  tab = PROP_STATUS[tab] ? tab : 'todas';
+  const list = tab === 'todas' ? all : all.filter(p => p.status === tab);
+  return pageHead('Minhas propostas', 'Acompanhe o status de cada envio.')
+    + tabs([['todas', 'Todas', all.length], ...[['pendente', 'Pendentes'], ['aceita', 'Aceitas'], ['recusada', 'Recusadas'], ['cancelada', 'Canceladas']].map(([k, l]) => [k, l, all.filter(p => p.status === k).length])], tab, 'propostas')
+    + (list.length ? `<div class="stack">${list.map(p => { const o = Store.opp(p.oppId); return `<article class="card">
+        <div class="row between wrap">${badge(PROP_STATUS[p.status])}<small class="muted">Enviada ${relative(p.createdAt)}</small></div>
+        <h3><a href="#oportunidade-${o.id}">${esc(o.title)}</a></h3>
+        <div class="row wrap">${meta('money', money(p.price))}${meta('clock', p.days + (p.days > 1 ? ' dias' : ' dia'))}${meta('user', esc(Store.user(o.clientId).name))}</div>
+        <p>${esc(p.solution)}</p>${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}
+        <div class="actions"><a class="btn ghost" href="#oportunidade-${o.id}">Ver oportunidade</a>${p.status === 'pendente' ? `<button class="btn ghost danger-text" data-action="cancel-proposal" data-id="${p.id}">Cancelar proposta</button>` : ''}</div>
+      </article>`; }).join('')}</div>`
+      : empty('file', 'Nenhuma proposta aqui', 'Escolha uma oportunidade e envie sua proposta.', '<a class="btn" href="#oportunidades">Ver oportunidades</a>'));
+};
+
+/* Telas compartilhadas: oportunidade, perfis, mensagens, avisos. */
+Views.inicio = () => { const u = Store.me(); return u.role === 'pro' ? proHome(u) : clientHome(u); };
+Views.servicos = tab => { const u = Store.me(); return u.role === 'pro' ? proServices(u, tab) : clientServices(u, tab); };
+
+function progress(o) {
+  if (o.status === 'cancelada') return `<p class="notice">Esta oportunidade foi cancelada.</p>`;
+  const step = o.status === 'aberta' ? 1 : o.status === 'andamento' ? 2 : 4;
+  return `<ol class="steps">${['Publicado', 'Propostas', 'Em andamento', 'Concluído'].map((l, i) => `<li class="${i < step ? 'done' : i === step ? 'now' : ''}"><span>${i < step ? icon('check', 14) : i + 1}</span>${l}</li>`).join('')}</ol>`;
+}
+
+function reviewBox(o, u) {
+  if (o.status !== 'concluida') return '';
+  const p = Store.proOf(o), other = u.id === o.clientId ? p : Store.user(o.clientId);
+  if (u.id !== o.clientId && u.id !== p.id) return '';
+  const mine = Store.reviewBy(o.id, u.id), theirs = Store.reviewBy(o.id, other.id);
+  const shown = (title, r) => `<div class="review-shown"><b>${title}</b><div>${stars(r.rating)} <small class="muted">${dateBR(r.createdAt)}</small></div>${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div>`;
+  return `<div class="card"><h2>Avaliações</h2>
+    ${mine ? shown('Sua avaliação', mine) : `<form data-form="review" data-id="${o.id}" novalidate>
+      <p>Como foi trabalhar com <b>${esc(other.name)}</b>?</p>
+      <fieldset class="field"><div class="star-input">${[5, 4, 3, 2, 1].map(n => `<input type="radio" name="rating" id="star-${n}" value="${n}"><label for="star-${n}" title="${n} estrela${n > 1 ? 's' : ''}">${icon('star', 34)}</label>`).join('')}</div></fieldset>
+      ${field('Comentário', 'comment', { textarea:true, rows:3, optional:true })}
+      <button class="btn green">Enviar avaliação</button></form>`}
+    ${theirs ? shown(`Avaliação de ${esc(firstName(other))}`, theirs) : `<p class="muted">${esc(firstName(other))} ainda não avaliou.</p>`}
+  </div>`;
+}
+
+function proposalCard(p, o) {
+  const pro = Store.user(p.proId);
+  return `<article class="card proposal ${p.status === 'aceita' ? 'accepted' : ''}">
+    <div class="row between wrap"><a class="row" href="#profissional-${pro.id}">${avatar(pro, 48)}<span><b>${esc(pro.name)}</b><br><small class="muted">${esc(pro.headline)}</small><br>${ratingLine(pro.id)}</span></a>${badge(PROP_STATUS[p.status])}</div>
+    <div class="offer"><span><small>Valor</small><b>${money(p.price)}</b></span><span><small>Prazo estimado</small><b>${p.days} dia${p.days > 1 ? 's' : ''}</b></span></div>
+    <p><b>Solução:</b> ${esc(p.solution)}</p>${p.message ? `<blockquote>${esc(p.message)}</blockquote>` : ''}${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}
+    <div class="actions"><button class="btn ghost" data-action="chat" data-id="${pro.id}" data-opp="${o.id}">${icon('chat', 18)}Conversar</button>
+    ${p.status === 'pendente' && o.status === 'aberta' ? `<button class="btn ghost danger-text" data-action="refuse" data-id="${p.id}">Recusar</button><button class="btn green" data-action="accept" data-id="${p.id}">${icon('check', 18)}Aceitar proposta</button>` : ''}</div>
+  </article>`;
+}
+
+function compareTable(list) {
+  const min = Math.min(...list.map(p => p.price)), fast = Math.min(...list.map(p => p.days));
+  return `<div class="table-wrap"><table><thead><tr><th>Profissional</th><th>Valor</th><th>Prazo</th><th>Nota</th><th>Avaliações</th><th></th></tr></thead><tbody>${list.map(p => { const r = Store.rating(p.proId); return `<tr>
+    <td><a href="#profissional-${p.proId}">${esc(Store.user(p.proId).name)}</a></td>
+    <td class="${p.price === min ? 'best' : ''}">${money(p.price)}</td><td class="${p.days === fast ? 'best' : ''}">${p.days} d</td>
+    <td>${r.count ? r.avg.toFixed(1).replace('.', ',') : '–'}</td><td>${r.count}</td>
+    <td><button class="btn small green" data-action="accept" data-id="${p.id}">Aceitar</button></td></tr>`; }).join('')}</tbody></table></div><p class="muted"><small>Em verde: menor valor e menor prazo.</small></p>`;
+}
+
+function clientPanel(o) {
+  const all = Store.proposalsFor(o.id).sort((a, b) => (b.status === 'aceita') - (a.status === 'aceita') || a.price - b.price);
+  const pending = all.filter(p => p.status === 'pendente');
+  const sim = o.status === 'aberta' ? `<button class="btn ghost" data-action="simulate" data-id="${o.id}">Simular propostas (demonstração)</button>` : '';
+  return (pending.length > 1 && o.status === 'aberta' ? section('Comparar profissionais', compareTable(pending)) : '')
+    + section(`Propostas recebidas (${all.length})`, all.length ? `<div class="stack">${all.map(p => proposalCard(p, o)).join('')}</div>${pending.length < 2 ? sim : ''}`
+      : empty('file', 'Nenhuma proposta ainda', 'Profissionais já podem ver seu serviço no feed.', sim));
+}
+
+function proPanel(o, u) {
+  const p = Store.myProposal(o.id, u.id);
+  if (p) return `<div class="card proposal ${p.status === 'aceita' ? 'accepted' : ''}"><div class="row between"><h2>Sua proposta</h2>${badge(PROP_STATUS[p.status])}</div>
+    <div class="offer"><span><small>Valor</small><b>${money(p.price)}</b></span><span><small>Prazo estimado</small><b>${p.days} dia${p.days > 1 ? 's' : ''}</b></span></div>
+    <p>${esc(p.solution)}</p>${p.message ? `<blockquote>${esc(p.message)}</blockquote>` : ''}${p.note ? `<p class="muted">${esc(p.note)}</p>` : ''}
+    ${p.status === 'pendente' ? `<div class="actions"><button class="btn ghost danger-text" data-action="cancel-proposal" data-id="${p.id}">Cancelar proposta</button></div>` : ''}</div>`;
+  if (o.status !== 'aberta') return `<p class="notice">Esta oportunidade não recebe mais propostas.</p>`;
+  return `<form class="card" data-form="proposal" data-id="${o.id}" novalidate><h2>Enviar proposta</h2>
+    <div class="two">${field('Valor cobrado (R$)', 'price', { type:'number', attrs:'min="1" step="any" inputmode="decimal"' })}${field('Prazo estimado (dias)', 'days', { type:'number', attrs:'min="1" step="1" inputmode="numeric"' })}</div>
+    ${field('Descrição da solução', 'solution', { textarea:true, rows:3, ph:'Como você vai resolver? O que está incluído?' })}
+    ${field('Mensagem para o contratante', 'message', { textarea:true, rows:3, ph:'Apresente-se em poucas linhas.' })}
+    <button class="btn green">${icon('send', 18)}Enviar proposta</button></form>`;
+}
+
+Views.oportunidade = id => {
+  const u = Store.me(), o = Store.opp(id);
+  if (!o) return notFound();
+  const owner = o.clientId === u.id, client = Store.user(o.clientId), pro = Store.proOf(o);
+  const hired = pro && pro.id === u.id;
+  let actions = '';
+  if (o.status === 'andamento' && owner) actions = `<div class="card highlight"><h2>Serviço em andamento</h2><p>${o.proDone ? `<b>${esc(firstName(pro))} informou que terminou.</b> Confira e confirme.` : `Com ${esc(pro.name)}. Confirme quando o trabalho estiver pronto.`}</p><div class="actions"><button class="btn ghost" data-action="chat" data-id="${pro.id}" data-opp="${o.id}">${icon('chat', 18)}Conversar</button><button class="btn green" data-action="complete" data-id="${o.id}">${icon('check', 18)}Confirmar conclusão</button></div></div>`;
+  if (o.status === 'andamento' && hired) actions = `<div class="card highlight"><h2>Você foi contratado</h2><p>${o.proDone ? 'Aguardando o contratante confirmar a conclusão.' : 'Combine os detalhes pela conversa e avise quando terminar.'}</p><div class="actions"><button class="btn ghost" data-action="chat" data-id="${client.id}" data-opp="${o.id}">${icon('chat', 18)}Conversar</button>${o.proDone ? '' : `<button class="btn green" data-action="delivered" data-id="${o.id}">Informar que terminei</button>`}</div></div>`;
+  return pageHead(esc(o.title), '', '', true) + (owner || hired ? progress(o) : '') + `
+  <div class="detail">
+    <div class="stack">
+      <article class="card"><div class="row between wrap">${catTag(o.category)}${badge(OPP_STATUS[o.status])}</div>
+        <p class="pre">${esc(o.description)}</p>
+        <dl class="facts"><div><dt>Localização</dt><dd>${esc(o.location)}</dd></div><div><dt>Formato</dt><dd>${MODES[o.mode]}</dd></div><div><dt>Orçamento</dt><dd>${money(o.budget) || 'A combinar'}</dd></div><div><dt>Prazo desejado</dt><dd>${dateBR(o.deadline)}</dd></div><div><dt>Publicado</dt><dd>${dateBR(o.createdAt)}</dd></div></dl>
+        ${o.images.length ? `<div class="gallery">${o.images.map(src => `<img src="${esc(src)}" alt="Imagem de referência">`).join('')}</div>` : ''}
+        ${owner ? (o.status === 'aberta' ? `<button class="link danger-text" data-action="cancel-opp" data-id="${o.id}">Cancelar oportunidade</button>` : '')
+          : `<div class="row between wrap person">${avatar(client, 44)}<span class="grow"><b>${esc(client.name)}</b><br>${ratingLine(client.id)}</span>${u.role === 'pro' ? `<button class="btn ghost small" data-action="chat" data-id="${client.id}" data-opp="${o.id}">${icon('chat', 16)}Conversar</button>` : ''}</div>`}
+      </article>
+    </div>
+    <div class="stack">${actions}${reviewBox(o, u)}${owner ? clientPanel(o) : u.role === 'pro' ? proPanel(o, u) : '<p class="notice">Publicado por outro contratante.</p>'}</div>
+  </div>`;
+};
+
+function profileView(p, own) {
+  const u = Store.me(), services = Store.servicesOf(p.id), main = catById(p.categories[0]);
+  return `<div class="card profile-head">
+      <div class="banner" style="background:linear-gradient(120deg,${main.c[0]},${main.c[1]})"></div>
+      <div class="profile-id">${avatar(p, 104)}<div class="grow"><h1>${esc(p.name)}</h1><p class="headline">${esc(p.headline)}</p><div class="row wrap">${meta('pin', esc(p.city))}${ratingLine(p.id)}</div></div>
+      ${own ? `<button class="btn ghost" data-action="edit-profile">${icon('edit', 18)}Editar perfil</button>` : u.role === 'client' ? `<button class="btn" data-action="chat" data-id="${p.id}">${icon('chat', 18)}Entrar em contato</button>` : ''}</div>
+      <div class="row wrap chips">${p.categories.map(catTag).join('')}${p.modes.map(m => `<span class="tag">${MODES[m]}</span>`).join('')}</div>
+    </div>
+    ${section('Sobre', `<div class="card"><p class="pre">${esc(p.bio)}</p></div>`)}
+    ${section('Serviços oferecidos', services.length ? `<div class="grid">${services.map((s, i) => serviceCard(s, i)).join('')}</div>` : empty('briefcase', 'Nenhum serviço cadastrado', own ? 'Cadastre na sua vitrine.' : 'Fale com o profissional para saber mais.'), own ? '<a class="link" href="#servicos-vitrine">Gerenciar vitrine</a>' : '')}
+    <div class="two top">
+      ${section('Habilidades', `<div class="card row wrap">${p.skills.length ? p.skills.map(s => `<span class="tag">${esc(s)}</span>`).join('') : '<span class="muted">Nenhuma habilidade informada.</span>'}</div>`)}
+      ${section('Experiências', `<div class="card">${p.experiences.length ? `<ul class="timeline">${p.experiences.map(e => `<li><b>${esc(e.title)}</b><span>${esc(e.place || '')}${e.period ? ' · ' + esc(e.period) : ''}</span><p>${esc(e.text || '')}</p></li>`).join('')}</ul>` : '<span class="muted">Nenhuma experiência informada.</span>'}</div>`)}
+    </div>
+    ${section('Avaliações recebidas', reviewList(p.id))}`;
+}
+
+Views.profissional = id => {
+  const p = Store.user(id);
+  if (!p || p.role !== 'pro') return notFound();
+  return `<button class="link back" data-action="back">${icon('back', 18)}Voltar</button>` + profileView(p, p.id === Store.me().id);
+};
+
+const accountCard = () => `<div class="card"><h2>Demonstração</h2><p class="muted">Troque de lado para acompanhar uma contratação dos dois pontos de vista.</p>
+  <div class="actions left"><button class="btn ghost" data-action="switch">${icon('swap', 18)}Trocar de conta</button><button class="btn ghost" data-action="logout">${icon('logout', 18)}Sair</button><button class="btn ghost danger-text" data-action="reset">Restaurar dados</button></div></div>`;
+
+Views.perfil = () => {
+  const u = Store.me();
+  if (u.role === 'pro') return profileView(u, true) + section('Conta', accountCard());
+  return pageHead('Meu perfil', '', `<button class="btn ghost" data-action="edit-profile">${icon('edit', 18)}Editar</button>`) + `
+    <div class="card"><div class="profile-id plain">${avatar(u, 88)}<div><h2>${esc(u.name)}</h2>${ratingLine(u.id)}</div></div>
+      <div class="stack tight">${meta('mail', esc(u.email))}${meta('phone', esc(u.phone))}${meta('pin', esc(u.city || 'Cidade não informada'))}</div>${u.bio ? `<p>${esc(u.bio)}</p>` : ''}</div>
+    ${section('Avaliações recebidas', reviewList(u.id))}${section('Conta', accountCard())}`;
+};
+
+/* ---------- mensagens ---------- */
+function messagesView(activeId) {
+  const u = Store.me(), list = Store.conversationsOf(u.id);
+  const active = list.find(c => c.id === activeId);
+  if (activeId && !active) return notFound();
+  const shown = active || (window.matchMedia('(min-width: 900px)').matches ? list[0] : null);
+  if (shown) Store.markSeen(shown.id);
+  const otherOf = c => Store.user(c.clientId === u.id ? c.proId : c.clientId);
+  if (!list.length) return pageHead('Mensagens') + empty('chat', 'Nenhuma conversa ainda', u.role === 'client' ? 'Abra um perfil e toque em "Entrar em contato".' : 'Abra uma oportunidade e toque em "Conversar".', `<a class="btn" href="#${u.role === 'client' ? 'profissionais' : 'oportunidades'}">${u.role === 'client' ? 'Encontrar profissionais' : 'Ver oportunidades'}</a>`);
+  const items = list.map(c => { const o = otherOf(c), last = c.messages.at(-1), n = Store.unread(c, u.id); return `<a class="conv ${shown && shown.id === c.id ? 'on' : ''}" href="#conversa-${c.id}">${avatar(o, 46)}<span class="grow"><span class="row between"><b>${esc(o.name)}</b><small>${last ? (relative(last.at) === 'hoje' ? timeBR(last.at) : relative(last.at)) : ''}</small></span><span class="row between"><span class="preview">${last ? esc((last.from === u.id ? 'Você: ' : '') + last.text) : 'Nova conversa'}</span>${n ? `<i class="count">${n}</i>` : ''}</span></span></a>`; }).join('');
+  let thread = `<div class="thread-empty">${empty('chat', 'Escolha uma conversa', 'Selecione ao lado para ver o histórico.')}</div>`;
+  if (shown) {
+    const o = otherOf(shown), job = shown.oppId && Store.opp(shown.oppId);
+    let day = '';
+    thread = `<div class="thread">
+      <header><a class="icon-btn only-mobile" href="#mensagens" aria-label="Voltar às conversas">${icon('back')}</a>${avatar(o, 40)}<span class="grow"><b>${o.role === 'pro' ? `<a href="#profissional-${o.id}">${esc(o.name)}</a>` : esc(o.name)}</b><br><small class="muted">${job ? `<a href="#oportunidade-${job.id}">${esc(job.title)}</a>` : o.role === 'pro' ? esc(o.headline) : 'Contratante'}</small></span>${job ? badge(OPP_STATUS[job.status]) : ''}</header>
+      <div class="msgs" id="msgs">${shown.messages.length ? shown.messages.map(m => { const d = dateBR(m.at); const sep = d !== day ? `<div class="day">${day = d}</div>` : ''; return sep + (m.from === 'system' ? `<div class="system">${esc(m.text)}</div>` : `<div class="msg ${m.from === u.id ? 'mine' : ''}"><p>${esc(m.text)}</p><small>${m.auto ? 'resposta simulada · ' : ''}${timeBR(m.at)}</small></div>`); }).join('') : `<div class="system">Comece a conversa com ${esc(firstName(o))}.</div>`}</div>
+      <form data-form="message" data-id="${shown.id}" class="composer"><input id="f-text" name="text" autocomplete="off" placeholder="Escreva uma mensagem" aria-label="Mensagem" maxlength="600"><button class="btn" aria-label="Enviar">${icon('send', 18)}</button></form>
+    </div>`;
+  }
+  return `<div class="chat ${active ? 'open' : ''}"><aside><h1>Mensagens</h1>${items}</aside>${thread}</div>`;
+}
+Views.mensagens = () => messagesView(null);
+Views.conversa = id => messagesView(id);
+
+Views.avisos = () => {
+  const u = Store.me(), list = Store.notificationsOf(u.id);
+  const html = pageHead('Avisos', '', '', true) + (list.length ? `<div class="stack">${list.map(n => `<a class="card notif ${n.read ? '' : 'new'}" href="#${n.link}">${icon('bell')}<span class="grow">${esc(n.text)}<br><small class="muted">${relative(n.at)}</small></span></a>`).join('')}</div>` : empty('bell', 'Sem avisos', 'Novidades sobre propostas e serviços aparecem aqui.'));
+  Store.readNotifications();
+  return html;
+};
+
+function notFound() { return empty('search', 'Não encontramos essa página', 'O item pode ter sido removido ou pertence a outra conta.', '<a class="btn" href="#inicio">Ir para o início</a>'); }
+
+/* Roteador por hash, navegação e eventos. */
+const NAV = {
+  client:[['inicio','Início','Início','home'],['profissionais','Encontrar profissionais','Buscar','search'],['servicos','Meus serviços','Serviços','briefcase'],['mensagens','Mensagens','Mensagens','chat'],['perfil','Meu perfil','Perfil','user']],
+  pro:[['inicio','Início','Início','home'],['oportunidades','Oportunidades','Vagas','search'],['servicos','Meus serviços','Serviços','briefcase'],['propostas','Minhas propostas','Propostas','file'],['mensagens','Mensagens','Mensagens','chat'],['perfil','Meu perfil','Perfil','user']]
+};
+const PUBLIC = ['entrar','tipo','cadastro','cadastro-perfil','recuperar'];
+const ONLY = { profissionais:'client', publicar:'client', oportunidades:'pro', propostas:'pro' };
+const PREFIXES = ['oportunidade','profissional','conversa','servicos','propostas'];
+let current = '', pendingImages = [], depth = 0;
+
+function parseRoute() {
+  const h = location.hash.slice(1) || current || '';
+  const p = PREFIXES.find(x => h.startsWith(x + '-'));
+  return p ? [p, h.slice(p.length + 1)] : [h, null];
+}
+function go(route) {
+  current = route;
+  if (location.hash.slice(1) === route) return render(true);
+  location.hash = route;
+}
+
+function shell(u, route, content) {
+  const unread = Store.conversationsOf(u.id).reduce((n, c) => n + Store.unread(c, u.id), 0);
+  const notes = Store.notificationsOf(u.id).filter(n => !n.read).length;
+  const active = { oportunidade:u.role === 'pro' ? 'oportunidades' : 'servicos', profissional:u.role === 'pro' ? 'perfil' : 'profissionais', conversa:'mensagens', publicar:'servicos' }[route] || route;
+  const links = short => NAV[u.role].map(([id, label, s, ic]) => `<a href="#${id}" class="${id === active ? 'on' : ''}" ${id === active ? 'aria-current="page"' : ''}>${icon(ic, short ? 22 : 20)}<span>${short ? s : label}</span>${id === 'mensagens' && unread ? `<i class="count">${unread}</i>` : ''}</a>`).join('');
+  const bell = `<a class="icon-btn bell" href="#avisos" aria-label="Avisos${notes ? ` (${notes} novos)` : ''}">${icon('bell')}${notes ? `<i class="count">${notes}</i>` : ''}</a>`;
+  return `<div class="app ${route === 'mensagens' || route === 'conversa' ? 'is-chat' : ''} ${route === 'conversa' ? 'is-thread' : ''}">
+    <aside class="sidebar"><a href="#inicio">${logo(38)}</a><nav>${links(false)}</nav>
+      ${u.role === 'client' ? `<a class="btn green" href="#publicar">${icon('plus', 18)}Publicar serviço</a>` : ''}
+      <div class="side-user">${avatar(u, 40)}<span class="grow"><b>${esc(firstName(u))}</b><small>${u.role === 'pro' ? 'Profissional' : 'Contratante'}</small></span>${bell}</div>
+      <button class="link" data-action="switch">${icon('swap', 16)}Trocar de conta</button><small class="muted">Demonstração com dados fictícios.</small></aside>
+    <header class="topbar"><a href="#inicio">${logo(32)}</a><span class="row"><button class="role-pill" data-action="switch" aria-label="Trocar de conta">${u.role === 'pro' ? 'Profissional' : 'Contratante'}${icon('swap', 14)}</button>${bell}</span></header>
+    <main id="main">${content}</main>
+    <nav class="bottombar">${links(true)}</nav>
+  </div>`;
+}
+
+function render(scrollTop) {
+  let [route, param] = parseRoute();
+  const u = Store.me(), root = document.getElementById('root');
+  if (!u) {
+    if (!PUBLIC.includes(route)) route = 'entrar';
+    root.innerHTML = Views[route]();
+  } else {
+    if (!route || PUBLIC.includes(route)) route = 'inicio';
+    const view = Views[route];
+    const content = !view || (ONLY[route] && ONLY[route] !== u.role) ? notFound() : view(param);
+    root.innerHTML = shell(u, route, content);
+  }
+  pendingImages = [];
+  if (scrollTop) window.scrollTo(0, 0);
+  const m = document.getElementById('msgs'); if (m) m.scrollTop = m.scrollHeight;
+}
+
+/* Executa uma ação do Store, avisa o resultado e redesenha. */
+function act(fn, message) {
+  try { const r = fn(); if (message) toast(message); if (Adapter.failed) toast('O navegador não conseguiu salvar. As mudanças valem só até fechar a página.', 'bad'); render(false); return r === undefined ? true : r; }
+  catch (e) { toast(e.message, 'bad'); return false; }
+}
+
+function serviceForm(s = {}) {
+  openModal(s.id ? 'Editar serviço' : 'Novo serviço', `<form data-form="service" data-id="${s.id || ''}" novalidate>
+    ${field('Nome do serviço', 'title', { value:s.title, ph:'Ex.: Formatação de computadores' })}
+    ${field('Categoria', 'category', { value:s.category, options:catOptions() })}
+    ${field('Descrição', 'description', { textarea:true, value:s.description })}
+    ${field('Preço inicial (R$)', 'price', { type:'number', value:s.price, optional:true, attrs:'min="1" step="any"' })}
+    ${fileField('Imagem ilustrativa')}
+    <div class="actions"><button type="button" class="btn ghost" data-action="close">Cancelar</button><button class="btn green">Salvar serviço</button></div></form>`);
+}
+
+const ACTIONS = {
+  close:closeModal,
+  back:() => { if (depth > 0) history.back(); else go('inicio'); },
+  demo:el => { Store.loginAs(el.dataset.id); go('inicio'); toast(`Você entrou como ${Store.me().name}.`); },
+  role:el => { signup.role = el.dataset.id; go('cadastro'); },
+  switch:() => {
+    const u = Store.me();
+    const own = Store.db.users.filter(x => !x.demo), demo = Store.db.users.filter(x => x.demo);
+    const row = x => `<button class="demo-account" data-action="switch-to" data-id="${x.id}">${avatar(x, 40)}<span><small>${x.role === 'pro' ? 'Profissional' : 'Contratante'}${x.id === u.id ? ' · conta atual' : ''}</small><b>${esc(x.name)}</b></span>${icon('arrow', 18)}</button>`;
+    openModal('Trocar de conta', `<p class="muted">Atalho da demonstração: entra sem senha.</p><div class="stack scroll">${own.length ? '<h3>Criadas por você</h3>' + own.map(row).join('') : ''}<h3>Contratantes</h3>${demo.filter(x => x.role === 'client').map(row).join('')}<h3>Profissionais</h3>${demo.filter(x => x.role === 'pro').map(row).join('')}</div>`);
+  },
+  'switch-to':el => { closeModal(); Store.loginAs(el.dataset.id); Object.assign(filters.pros, { q:'', cat:'', city:'', mode:'' }); Object.assign(filters.opps, { q:'', cat:'', city:'', mode:'', budget:'' }); go('inicio'); toast(`Agora você é ${Store.me().name}.`); },
+  logout:() => { Store.logout(); go('entrar'); },
+  reset:() => confirmDialog('Restaurar dados?', 'Contas, serviços e mensagens que você criou serão apagados deste navegador.', 'Restaurar', () => { Store.reset(); go('entrar'); toast('Dados de demonstração restaurados.'); }, true),
+  cat:el => { filters[el.dataset.target].cat = el.dataset.id; go(el.dataset.target === 'pros' ? 'profissionais' : 'oportunidades'); },
+  clear:el => { Object.assign(filters[el.dataset.id], { q:'', cat:'', city:'', mode:'', budget:el.dataset.id === 'opps' ? '' : undefined }); render(false); },
+  chat:el => { try { const c = Store.startConversation(el.dataset.id, el.dataset.opp); closeModal(); go('conversa-' + c.id); } catch (e) { toast(e.message, 'bad'); } },
+  accept:el => { const p = Store.proposal(el.dataset.id), pro = Store.user(p.proId);
+    confirmDialog('Aceitar esta proposta?', `Você contrata <b>${esc(pro.name)}</b> por <b>${money(p.price)}</b>. As outras propostas serão encerradas e o serviço não receberá novas.`, 'Aceitar proposta', () => act(() => Store.acceptProposal(p.id), 'Proposta aceita! O serviço está em andamento.')); },
+  refuse:el => confirmDialog('Recusar proposta?', 'O profissional será avisado.', 'Recusar', () => act(() => Store.refuseProposal(el.dataset.id), 'Proposta recusada.'), true),
+  'cancel-proposal':el => confirmDialog('Cancelar sua proposta?', 'O contratante não poderá mais aceitá-la.', 'Cancelar proposta', () => act(() => Store.cancelProposal(el.dataset.id), 'Proposta cancelada.'), true),
+  'cancel-opp':el => confirmDialog('Cancelar oportunidade?', 'Ela sai do feed e as propostas pendentes são canceladas.', 'Cancelar oportunidade', () => act(() => Store.cancelOpportunity(el.dataset.id), 'Oportunidade cancelada.'), true),
+  complete:el => confirmDialog('Confirmar conclusão?', 'O serviço passa para "Concluído" e os dois lados podem se avaliar.', 'Confirmar', () => act(() => Store.complete(el.dataset.id), 'Serviço concluído! Que tal avaliar?')),
+  delivered:el => act(() => Store.markDelivered(el.dataset.id), 'O contratante foi avisado.'),
+  simulate:el => act(() => Store.simulateProposals(el.dataset.id), 'Propostas fictícias recebidas.'),
+  service:el => {
+    const s = Store.db.services.find(x => x.id === el.dataset.id), p = Store.user(s.proId), u = Store.me();
+    openModal(esc(s.title), `<div class="modal-cover">${thumb(s, Store.servicesOf(p.id).indexOf(s))}</div>${catTag(s.category)}<p class="pre">${esc(s.description)}</p>
+      <p>${s.price ? `A partir de <b>${money(s.price)}</b>` : 'Preço a combinar'}</p>
+      <div class="row person">${avatar(p, 44)}<span><b>${esc(p.name)}</b><br>${ratingLine(p.id)}</span></div>
+      ${u.role === 'client' ? `<div class="actions"><a class="btn ghost" href="#profissional-${p.id}">Ver perfil</a><button class="btn" data-action="chat" data-id="${p.id}">${icon('chat', 18)}Entrar em contato</button></div>` : ''}`);
+  },
+  'new-service':() => serviceForm(),
+  'edit-service':el => serviceForm(Store.db.services.find(x => x.id === el.dataset.id)),
+  'delete-service':el => confirmDialog('Excluir serviço?', 'Ele sai da sua vitrine.', 'Excluir', () => act(() => Store.deleteService(el.dataset.id), 'Serviço excluído.'), true),
+  'edit-profile':() => {
+    const u = Store.me(), pro = u.role === 'pro';
+    openModal('Editar perfil', `<form data-form="profile" novalidate>
+      ${field('Nome completo', 'name', { value:u.name })}${field('Celular', 'phone', { type:'tel', value:u.phone, attrs:'autocomplete="tel-national" inputmode="numeric" maxlength="15" data-phone' })}${field('Cidade', 'city', { value:u.city, ph:'Cidade, UF' })}
+      ${pro ? field('Especialidade', 'headline', { value:u.headline }) + field('Categoria principal', 'category', { value:u.categories[0], options:catOptions() }) : ''}
+      ${field('Biografia', 'bio', { textarea:true, value:u.bio, optional:!pro })}
+      ${pro ? field('Habilidades', 'skills', { value:u.skills.join(', '), optional:true, hint:'Separe por vírgulas.' })
+        + field('Experiências', 'experiences', { textarea:true, optional:true, value:u.experiences.map(e => [e.title, e.place, e.period, e.text].map(x => x || '').join(' | ')).join('\n'), hint:'Uma por linha: cargo | local | período | descrição' }) + modeChecks(u.modes) : ''}
+      ${fileField('Trocar foto de perfil')}
+      <div class="actions"><button type="button" class="btn ghost" data-action="close">Cancelar</button><button class="btn green">Salvar</button></div></form>`);
+  }
+};
+
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const phoneOk = v => { const d = phoneKey(v); return d.length === 11 && d[2] === '9' && +d.slice(0, 2) >= 11; };
+const list = v => v.split(',').map(s => s.trim()).filter(Boolean);
+
+const FORMS = {
+  login(f, d) {
+    const id = d.login.trim(), isMail = id.includes('@');
+    const er = {};
+    if (!id) er.login = 'Digite seu e-mail ou celular.';
+    else if (isMail ? !emailOk(id) : !phoneOk(id)) er.login = isMail ? 'Digite um e-mail válido.' : 'Digite o celular com DDD: (11) 91234-5678.';
+    if (!d.password) er.password = 'Digite sua senha.';
+    if (!showErrors(f, er)) return;
+    try { Store.login(id, d.password); go('inicio'); } catch (e) { showErrors(f, { password:e.message }); }
+  },
+  signup(f, d) {
+    const er = {};
+    if (d.name.split(/\s+/).length < 2) er.name = 'Informe nome e sobrenome.';
+    if (!emailOk(d.email)) er.email = 'Digite um e-mail válido.'; else if (Store.emailTaken(d.email)) er.email = 'Já existe uma conta com esse e-mail.';
+    if (d.password.length < 6) er.password = 'Use pelo menos 6 caracteres.';
+    if (!phoneOk(d.phone)) er.phone = 'Informe o celular com DDD: (11) 91234-5678.'; else if (Store.phoneTaken(d.phone)) er.phone = 'Já existe uma conta com esse celular.';
+    if (!cpfOk(d.cpf)) er.cpf = 'O CPF deve ter exatamente 11 números.'; else if (Store.cpfTaken(d.cpf)) er.cpf = 'Já existe uma conta com esse CPF.';
+    if (!showErrors(f, er)) return;
+    d.phone = fmtPhone(d.phone);
+    signup.role = d.role; signup.data = d;
+    if (d.role === 'pro') return go('cadastro-perfil');
+    Store.register(d); signup.data = {}; go('inicio'); toast('Conta criada. Boas-vindas!');
+  },
+  'signup-pro'(f, d) {
+    const modes = new FormData(f).getAll('modes'), er = {};
+    if (!d.headline) er.headline = 'Diga qual é a sua especialidade.';
+    if (!d.category) er.category = 'Escolha uma categoria.';
+    if (!d.city) er.city = 'Informe sua cidade.';
+    if (d.bio.length < 20) er.bio = 'Escreva pelo menos 20 caracteres.';
+    if (!modes.length) er.modes = 'Marque ao menos uma opção.';
+    if (!showErrors(f, er)) return;
+    const { category, experience, skills, ...rest } = d;
+    Store.register({ ...signup.data, ...rest, role:'pro', categories:[category], modes, skills:list(skills), experiences:experience ? [{ title:experience }] : [] });
+    signup.data = {}; go('inicio'); toast('Perfil criado. Agora cadastre seus serviços!');
+  },
+  recover(f, d) {
+    if (!showErrors(f, { ...(!emailOk(d.email) && { email:'Digite um e-mail válido.' }), ...(d.password.length < 6 && { password:'Use pelo menos 6 caracteres.' }) })) return;
+    try { Store.resetPassword(d.email, d.password); go('entrar'); toast('Senha atualizada. Entre com a nova senha.'); } catch (e) { showErrors(f, { email:e.message }); }
+  },
+  'home-search'(f, d) {
+    const pro = Store.me().role === 'pro';
+    Object.assign(filters[pro ? 'opps' : 'pros'], { q:d.q, cat:'', city:'', mode:'' });
+    go(pro ? 'oportunidades' : 'profissionais');
+  },
+  publish(f, d) {
+    const er = {};
+    if (d.title.length < 8) er.title = 'Use um título com pelo menos 8 caracteres.';
+    if (!d.category) er.category = 'Escolha uma categoria.';
+    if (d.description.length < 20) er.description = 'Descreva com pelo menos 20 caracteres.';
+    if (!d.location) er.location = 'Informe a localização.';
+    if (d.budget && !(+d.budget > 0)) er.budget = 'Informe um valor maior que zero.';
+    if (!d.deadline) er.deadline = 'Escolha o prazo.'; else if (d.deadline < new Date().toLocaleDateString('en-CA')) er.deadline = 'O prazo não pode estar no passado.';
+    if (!showErrors(f, er)) return;
+    const o = Store.publish({ ...d, budget:d.budget ? +d.budget : null, images:pendingImages.slice(0, 3) });
+    go('oportunidade-' + o.id); toast('Serviço publicado no feed de oportunidades.');
+  },
+  proposal(f, d) {
+    const er = {};
+    if (!(+d.price > 0)) er.price = 'Informe o valor.';
+    if (!(+d.days >= 1) || !Number.isInteger(+d.days)) er.days = 'Informe os dias (número inteiro).';
+    if (d.solution.length < 15) er.solution = 'Explique a solução (mínimo de 15 caracteres).';
+    if (!d.message) er.message = 'Escreva uma mensagem.';
+    if (!showErrors(f, er)) return;
+    act(() => Store.sendProposal(f.dataset.id, { price:+d.price, days:+d.days, solution:d.solution, message:d.message }), 'Proposta enviada!');
+  },
+  review(f, d) {
+    if (!d.rating) return toast('Escolha de 1 a 5 estrelas.', 'bad');
+    act(() => Store.review(f.dataset.id, +d.rating, d.comment), 'Avaliação publicada. Obrigado!');
+  },
+  message(f, d) {
+    if (!d.text) return;
+    const id = f.dataset.id, c = Store.send(id, d.text), u = Store.me();
+    const other = Store.user(c.clientId === u.id ? c.proId : c.clientId);
+    render(false); document.getElementById('f-text').focus({ preventScroll:true });
+    if (other.demo) setTimeout(() => {
+      Store.autoReply(id, other.id);
+      const box = document.querySelector(`form[data-form="message"][data-id="${id}"]`);
+      if (!box || Store.me()?.id !== u.id) return;
+      const draft = box.elements.text.value; Store.markSeen(id); render(false);
+      const input = document.getElementById('f-text'); input.value = draft; input.focus({ preventScroll:true });
+    }, 1400);
+  },
+  service(f, d) {
+    const er = {};
+    if (!d.title) er.title = 'Dê um nome ao serviço.';
+    if (!d.category) er.category = 'Escolha uma categoria.';
+    if (d.description.length < 10) er.description = 'Descreva com pelo menos 10 caracteres.';
+    if (d.price && !(+d.price > 0)) er.price = 'Informe um valor maior que zero.';
+    if (!showErrors(f, er)) return;
+    const data = { title:d.title, category:d.category, description:d.description, price:d.price ? +d.price : null };
+    if (pendingImages[0]) data.image = pendingImages[0];
+    closeModal(); act(() => Store.saveService(data, f.dataset.id), 'Serviço salvo na vitrine.');
+  },
+  profile(f, d) {
+    const u = Store.me(), pro = u.role === 'pro', er = {};
+    if (!d.name) er.name = 'Informe seu nome.';
+    if (!phoneOk(d.phone)) er.phone = 'Informe o celular com DDD: (11) 91234-5678.'; else if (Store.phoneTaken(d.phone, u.id)) er.phone = 'Outra conta já usa esse celular.';
+    const modes = new FormData(f).getAll('modes');
+    if (pro) { if (!d.headline) er.headline = 'Informe a especialidade.'; if (!d.category) er.category = 'Escolha uma categoria.'; if (!modes.length) er.modes = 'Marque ao menos uma opção.'; }
+    if (!showErrors(f, er)) return;
+    const patch = { name:d.name, phone:fmtPhone(d.phone), city:d.city, bio:d.bio };
+    if (pro) Object.assign(patch, { headline:d.headline, modes, skills:list(d.skills),
+      categories:[d.category, ...u.categories.filter(c => c !== d.category).slice(0, 1)],
+      experiences:d.experiences.split('\n').filter(l => l.trim()).map(l => { const [title, place, period, text] = l.split('|').map(s => s.trim()); return { title, place, period, text }; }) });
+    if (pendingImages[0]) patch.photo = pendingImages[0];
+    closeModal(); act(() => Store.updateProfile(patch), 'Perfil atualizado.');
+  }
+};
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'overlay') return closeModal();
+  const link = e.target.closest('a[href^="#"]');
+  if (link) { e.preventDefault(); closeModal(); return go(link.getAttribute('href').slice(1)); }
+  const el = e.target.closest('[data-action]');
+  if (el && ACTIONS[el.dataset.action]) { e.preventDefault(); ACTIONS[el.dataset.action](el); }
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, data = {};
+  new FormData(f).forEach((v, k) => { if (typeof v === 'string') data[k] = k === 'password' ? v : v.trim(); });
+  if (FORMS[f.dataset.form]) FORMS[f.dataset.form](f, data);
+});
+function onFilter(e) {
+  const el = e.target;
+  if (!el.dataset.filter) return;
+  filters[el.dataset.filter][el.dataset.key] = el.value;
+  if (el.tagName === 'SELECT' && el.dataset.key !== 'sort') el.classList.toggle('on', !!el.value);
+  document.getElementById('results').innerHTML = el.dataset.filter === 'pros' ? proResults() : oppResults();
+}
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.matches('[data-cpf]')) el.value = onlyDigits(el.value).slice(0, 11);
+  else if (el.matches('[data-phone]')) el.value = fmtPhone(el.value);
+  else if (el.matches('[data-login-id]') && /^[\d\s()+\-]*$/.test(el.value)) el.value = fmtPhone(el.value);
+  if (el.tagName !== 'SELECT') onFilter(e);
+});
+document.addEventListener('change', async e => {
+  if (e.target.dataset.filter) { if (e.target.tagName === 'SELECT') onFilter(e); return; }
+  if (!e.target.matches('[data-upload]')) return;
+  const box = e.target.closest('form').querySelector('.previews');
+  try {
+    pendingImages = await Promise.all([...e.target.files].slice(0, 3).map(f => readImage(f)));
+    box.innerHTML = pendingImages.map(src => `<img src="${src}" alt="Prévia">`).join('');
+  } catch (err) { toast(err.message, 'bad'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('hashchange', () => { current = location.hash.slice(1); depth++; closeModal(); render(true); });
+render(true);
+
+</script>
+</body>
+</html>
